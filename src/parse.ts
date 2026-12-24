@@ -14,11 +14,45 @@ const UNVERIFIED_CONFIDENCE = 0.3;
 const INVISIBLE = /[\u200B-\u200F\u2060-\u2064\uFEFF\u202A-\u202E\u2066-\u2069\u{E0000}-\u{E007F}]/gu;
 const CONTROLS = /[\u0000-\u001F\u007F-\u009F]/g;
 
+// All patterns below run on NFC, lower-case text. See normalise().
+// "d" and "đ" count only when no letter or digit follows.
+const CURRENCY = String.raw`(?:vnd|vnđ|đ|₫|d)(?![\p{L}\d])`;
+// Grouped by spaces, grouped by dots or commas, or plain; each with optional decimals. The space form is not
+// taken after "/" or ":" (a date or time) or before a ",000" group, so "tk 123 250,000" still gives 250,000.
+const NUMBER = String.raw`(?<![\d.,])(?:(?<![/:])\d{1,3}(?:[ \u00a0]\d{3}){1,5}(?!\d|[.,]\d{3})|\d{1,3}(?:[.,]\d{3})+|\d+)(?:[.,]\d{1,2}(?!\d))?`;
+// "nd" needs punctuation, so that a word that only contains these letters does not match.
+const MEMO_MARKER = String.raw`(?<![\p{L}\d])(?:nd(?=\s{0,5}[:.\-])|(?:noi dung|nội dung|loi nhan|lời nhắn|ghi chu|ghi chú|memo)(?!\p{L}))`;
+const BALANCE_WORD = String.raw`(?<![\p{L}\d])(?:sd|so du|số dư)(?!\p{L})`;
+// Phrases that say money has already moved. A bare verb such as "nhan" is common in promotions.
+const COMPLETED = String.raw`(?<!\p{L})(?:vua nhan|vừa nhận|da nhan|đã nhận|vua chuyen|vừa chuyển|da chuyen|đã chuyển|da thanh toan|đã thanh toán|thanh toan thanh cong|thanh toán thành công|da tru|đã trừ|bi tru|bị trừ|duoc cong|được cộng|giao dich thanh cong|giao dịch thành công)(?!\p{L})`;
+
+const NUMBERS = new RegExp(NUMBER, 'gu');
+const MEMO = new RegExp(MEMO_MARKER, 'u');
+const CURRENCY_NEXT = new RegExp(String.raw`^\s?${CURRENCY}`, 'u');
+// The sign of an amount. A "-" after a letter or digit joins a range, a date or a phone number.
+const SIGN_BEFORE = /(?<![\p{L}\d])[+\-−]\s?$/u;
+const DATE_OR_TIME_NEXT = /^[:/h]\d/;
+// Matches the text in front of a balance. It stays on one line, because a title can end in "số dư".
+// "biến động số dư" and "thay đổi số dư" announce the amount, not the balance.
+const BALANCE_BEFORE = new RegExp(
+  String.raw`(?<!(?:biến động|bien dong|thay đổi|thay doi) )${BALANCE_WORD}(?:[ \u00a0]{0,3}(?:[:=]|là|la|vnd|hien tai|hiện tại|cuoi|cuối|tk(?: ?[\dx*]{3,30}(?= {0,3}(?:[:=]|là|la )))?)){0,4}[ \u00a0]{0,3}(?:[+\-−] ?)?$`,
+  'u',
+);
 // A signed amount with a currency marker. The lookbehind skips price ranges such as "50.000đ - 100.000đ".
-const SIGNED_AMOUNT = /(?<!(?:đ|₫|vnd|vnđ|\dk|\dd)\s*)(?<![\p{L}\d.,])[+\-−]\s?\d[\d.,]*\s?(?:vnd|vnđ|đ|₫|d)(?![\p{L}\d])/iu;
+const SIGNED_AMOUNT = new RegExp(
+  String.raw`(?<!(?:đ|₫|vnd|vnđ|\dk|\dd)\s*)(?<![\p{L}\d.,])[+\-−]\s?\d[\d.,]*\s?${CURRENCY}`,
+  'u',
+);
 // A balance keyword followed by an amount. A bare small number does not count: "SD 2 lan" means "use 2 times".
-const BALANCE =
-  /(?<![\p{L}\d])(?:sd|so du|số dư)(?!\p{L})\s*(?:[:=]|là|la)?\s*[+-]?(?:\d{1,3}(?:[., ]\d{3})+|\d{4,}|\d+\s?(?:vnd|vnđ|đ|₫))/iu;
+const BALANCE = new RegExp(
+  String.raw`${BALANCE_WORD}\s*(?:[:=]|là|la)?\s*[+-]?(?:\d{1,3}(?:[., ]\d{3})+|\d{4,}|\d+\s?(?:vnd|vnđ|đ|₫))`,
+  'u',
+);
+// Up to 40 characters of the same sentence may separate the phrase and the amount. A dot in a number stays in it.
+const COMPLETED_AMOUNT = new RegExp(
+  String.raw`${COMPLETED}(?:[^.!?\n]|\.(?=\d)){0,40}?${NUMBER}\s?${CURRENCY}`,
+  'u',
+);
 
 type ContentPart = { type: 'text'; text: string } | { type: 'image_url'; image_url: { url: string } };
 type ChatMessage = { role: 'system' | 'user'; content: string | ContentPart[] };
@@ -64,7 +98,7 @@ export async function parseMessage(env: Env, msg: MessageRow): Promise<ParseResu
       const read = readAnswer(output, msg, config);
       if (read.ok) {
         // A memo can tell the model to ignore the message, so a clear money movement is not dropped.
-        if (!read.tx && msg.kind === 'text' && looksLikeTransaction(sourceText(msg))) {
+        if (!read.tx && msg.kind === 'text' && looksLikeTransaction(normalise(msg))) {
           return { kind: 'error', error: 'model ignored a message that looks like a transaction', model };
         }
         return read.tx ? { kind: 'transaction', tx: read.tx, model } : { kind: 'not_transaction', model };
@@ -90,20 +124,34 @@ function randomToken(): string {
   return Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) => byte.toString(16).padStart(2, '0')).join('');
 }
 
-function sourceText(msg: MessageRow): string {
-  return `${msg.title ?? ''}\n${msg.body ?? ''}`.normalize('NFC');
+function normalise(msg: MessageRow): string {
+  return `${msg.title ?? ''}\n${msg.body ?? ''}`.normalize('NFC').toLowerCase();
+}
+
+// The bank writes the part before the first memo marker. The sender of the money writes the rest.
+// Amounts are numbers with a sign or a currency marker; a number after a balance keyword is a balance.
+function bankNumbers(text: string): { hasMemo: boolean; amounts: Set<number>; balances: Set<number> } {
+  const memo = MEMO.exec(text);
+  const bank = memo ? text.slice(0, memo.index) : text;
+  const amounts = new Set<number>();
+  const balances = new Set<number>();
+  for (const match of bank.matchAll(NUMBERS)) {
+    const value = Number(match[0].replace(/[.,]\d{1,2}$/, '').replace(/\D/g, ''));
+    const before = bank.slice(Math.max(0, match.index - 80), match.index);
+    const after = bank.slice(match.index + match[0].length, match.index + match[0].length + 8);
+    if (BALANCE_BEFORE.test(before)) balances.add(value);
+    else if (CURRENCY_NEXT.test(after) || (SIGN_BEFORE.test(before) && !DATE_OR_TIME_NEXT.test(after))) {
+      amounts.add(value);
+    }
+  }
+  return { hasMemo: memo !== null, amounts, balances };
 }
 
 function looksLikeTransaction(text: string): boolean {
-  return SIGNED_AMOUNT.test(text) || BALANCE.test(text);
-}
-
-// All numbers in the text, without signs. Space grouping is read in a second pass, so that
-// "TK 123 250,000" still gives 250000.
-function numbersIn(text: string): Set<number> {
-  const plain = text.match(/\d{1,3}(?:[.,]\d{3})+(?!\d)|\d+/g) ?? [];
-  const spaced = text.match(/(?<![\d.,])\d{1,3}(?:[ \u00a0]\d{3})+(?!\d)/g) ?? [];
-  return new Set([...plain, ...spaced].map((n) => Number(n.replace(/\D/g, ''))));
+  if (SIGNED_AMOUNT.test(text) || BALANCE.test(text) || COMPLETED_AMOUNT.test(text)) return true;
+  // Only a real transfer has a memo field; promotions do not.
+  const { hasMemo, amounts } = bankNumbers(text);
+  return hasMemo && amounts.size > 0;
 }
 
 // The only place with model-specific request fields.
@@ -250,10 +298,12 @@ function readAnswer(output: unknown, msg: MessageRow, config: Config): Answer {
   let confidence = Math.min(Math.max(value.confidence, 0), 1);
   // A screenshot has no source text to compare with.
   if (msg.kind === 'text') {
-    const numbers = numbersIn(sourceText(msg));
-    const balanceFound = balance === null || numbers.has(Math.abs(balance));
+    const { amounts, balances } = bankNumbers(normalise(msg));
+    const balanceFound = balance === null || balances.has(Math.abs(balance));
     if (!balanceFound) balance = null;
-    if (!balanceFound || !numbers.has(value.amount)) confidence = Math.min(confidence, UNVERIFIED_CONFIDENCE);
+    // With two different amounts in the bank part, the model may have taken the wrong one.
+    const amountFound = amounts.size === 1 && amounts.has(value.amount);
+    if (!balanceFound || !amountFound) confidence = Math.min(confidence, UNVERIFIED_CONFIDENCE);
   }
   return {
     ok: true,

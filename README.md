@@ -176,6 +176,8 @@ Vars live in `wrangler.jsonc`. Change them there in your copy of the repository 
 - A message that is not a money movement (OTP code, promotion, login alert) is marked `ignored`.
 - A failed parse is retried by the hourly cron, up to 3 attempts in total.
 - A transaction with low model confidence is marked for review and counted in the daily report.
+- The app checks the amount and balance against the bank's part of the notification, not the memo. It marks a row for review when they do not match.
+- A notification that has a memo or a completed payment phrase is never ignored silently. It becomes a failed message that you see in the report.
 
 ## Free Plan Limits
 
