@@ -1,0 +1,16 @@
+# Required. Key the iPhone Shortcuts send to POST /ingest. Generate with: openssl rand -hex 32
+INGEST_KEY=
+# Required. Key for /mcp and /status. Use a different value from INGEST_KEY.
+MCP_KEY=
+# Optional. Google Apps Script web app URL that ends in /exec.
+SHEETS_WEBHOOK_URL=
+# Optional. The same value as SECRET in integrations/sheets.gs.
+SHEETS_SECRET=
+# Optional. Token of your Notion internal connection.
+NOTION_TOKEN=
+# Optional. ID of the Notion page that the connection can access.
+NOTION_PAGE_ID=
+# Optional. Bot token from BotFather.
+TELEGRAM_BOT_TOKEN=
+# Optional. ID of your chat with the bot.
+TELEGRAM_CHAT_ID=

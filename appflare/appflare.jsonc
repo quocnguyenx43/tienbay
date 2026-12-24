@@ -1,0 +1,122 @@
+{
+  "$schema": "https://appflare.github.io/catalog/schema/v1.json",
+  "slug": "tienbay",
+  "name": "tienbay",
+  "summary": "Turns bank and wallet notifications from your iPhone into a transaction table in your own Cloudflare account. It can sync to Google Sheets and Notion, send a daily Telegram report, and answer AI agents over MCP.",
+  "tagline": "Turn iPhone bank notifications into a transaction table you own",
+  "features": [
+    "Record transactions from notification text or a screenshot",
+    "Read amount, bank and category with Workers AI",
+    "Send each transaction to Google Sheets and Notion",
+    "Get a daily spending report in Telegram",
+    "Ask your AI agent about your transactions over MCP"
+  ],
+  "repo": "quocnguyenx43/tienbay",
+  "license": "MIT",
+  "categories": ["finance", "ai"],
+  "maintainers": ["quocnguyenx43"],
+  // Replace sha with the commit of the tag before you submit.
+  "source": { "ref": "v0.1.0", "sha": "0000000000000000000000000000000000000000" },
+  "install": {
+    "packageManager": "npm",
+    "wranglerConfig": "wrangler.jsonc",
+    // Checks D1 and needs no key and no data.
+    "health": { "path": "/health" }
+  },
+  "plan": "free",
+  "requires": ["workers-ai"],
+  "secrets": [
+    {
+      "name": "INGEST_KEY",
+      "label": "Ingest key",
+      "help": "The iPhone Shortcuts send this key. Copy it now.",
+      "generate": "password"
+    },
+    {
+      "name": "MCP_KEY",
+      "label": "MCP key",
+      "help": "Your AI agent sends this key to read your data. Copy it now.",
+      "generate": "password"
+    },
+    {
+      "name": "SHEETS_WEBHOOK_URL",
+      "label": "Google Sheets web app URL",
+      "help": "The Apps Script web app URL that ends in /exec. Set it together with the Google Sheets secret.",
+      "optional": true
+    },
+    {
+      "name": "SHEETS_SECRET",
+      "label": "Google Sheets secret",
+      "help": "The same value as SECRET in integrations/sheets.gs.",
+      "optional": true
+    },
+    {
+      "name": "NOTION_TOKEN",
+      "label": "Notion token",
+      "help": "Token of a Notion internal connection. Set it together with the Notion page ID.",
+      "link": { "label": "Create a token", "url": "https://www.notion.so/profile/integrations" },
+      "optional": true
+    },
+    {
+      "name": "NOTION_PAGE_ID",
+      "label": "Notion page ID",
+      "help": "ID of a page that the connection can access. tienbay creates its database under this page.",
+      "optional": true
+    },
+    {
+      "name": "TELEGRAM_BOT_TOKEN",
+      "label": "Telegram bot token",
+      "help": "Token that BotFather gives you. Set it together with the chat ID.",
+      "link": { "label": "Create a bot", "url": "https://t.me/BotFather" },
+      "optional": true
+    },
+    {
+      "name": "TELEGRAM_CHAT_ID",
+      "label": "Telegram chat ID",
+      "help": "ID of your chat with the bot. The daily report goes there.",
+      "optional": true
+    }
+  ],
+  "vars": [
+    {
+      "name": "TIMEZONE",
+      "label": "Time zone",
+      "help": "IANA time zone name, used for dates and the daily report.",
+      "default": "Asia/Ho_Chi_Minh"
+    },
+    {
+      "name": "REPORT_HOUR",
+      "label": "Report hour",
+      "help": "Local hour from 0 to 23 after which the daily report is sent.",
+      "default": "21"
+    },
+    {
+      "name": "PARSE_MODEL",
+      "label": "Parse model",
+      "help": "Workers AI model that reads text and screenshots.",
+      "default": "@cf/google/gemma-4-26b-a4b-it"
+    },
+    {
+      "name": "CATEGORIES",
+      "label": "Categories",
+      "help": "Comma-separated category list.",
+      "default": "Food,Transport,Shopping,Bills,Health,Entertainment,Transfer,Income,Other"
+    },
+    {
+      "name": "IMAGE_RETENTION_DAYS",
+      "label": "Screenshot retention (days)",
+      "help": "Stored screenshots are deleted after this many days.",
+      "default": "90"
+    }
+  ],
+  "postInstall": [
+    {
+      "type": "markdown",
+      "content": "Your app is at {{appUrl}}. Build the two iPhone Shortcuts with [these steps](https://github.com/quocnguyenx43/tienbay/blob/main/shortcuts/README.md). They post to `{{appUrl}}/ingest` with the ingest key."
+    },
+    {
+      "type": "markdown",
+      "content": "Connect an MCP client to `{{appUrl}}/mcp` with the header `Authorization: Bearer <MCP key>`. To set up Google Sheets, Notion or Telegram, follow the [README](https://github.com/quocnguyenx43/tienbay#readme)."
+    }
+  ]
+}
