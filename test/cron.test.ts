@@ -43,10 +43,16 @@ const addMessage = (id: string, over: Partial<MessageRow> = {}) =>
     ...over,
   });
 
-const addFailedSync = async (error: string) => {
-  await db.upsertSyncState(DB, 'tx_1', 'sheets');
-  await db.markSync(DB, 'tx_1', 'sheets', { status: 'failed', attempts: 5, error });
+const addFailedSync = async (error: string, updatedAt = '2026-12-24T05:00:00.000Z', id = 'tx_1') => {
+  await db.upsertSyncState(DB, id, 'sheets');
+  await db.markSync(DB, id, 'sheets', { status: 'failed', attempts: 5, error });
+  // markSync stamps the real clock, so set the time that the test needs.
+  await DB.prepare('UPDATE sync_state SET updated_at = ? WHERE transaction_id = ?').bind(updatedAt, id).run();
 };
+
+const DAY = 86_400_000;
+// The time `ms` before H20.
+const beforeH20 = (ms: number) => new Date(H20 - ms).toISOString();
 
 const reports = () => sent.filter((text) => text.startsWith('<b>tienbay'));
 const alerts = () => sent.filter((text) => text.includes('Last error:'));
@@ -89,6 +95,26 @@ describe('retries', () => {
       'msg_5',
     ]);
     expect(vi.mocked(retrySync).mock.calls[0][1]).toBe(15);
+  });
+
+  it('leaves a fresh pending message to the ingest request', async () => {
+    await addMessage('msg_fresh', { received_at: beforeH20(119_999) });
+    await addMessage('msg_old', { received_at: beforeH20(120_000) });
+    await addMessage('msg_failed', { received_at: beforeH20(1000), status: 'failed', attempts: 1 });
+    await handleScheduled(env, H20);
+    expect(vi.mocked(processMessage).mock.calls.map((call) => call[1])).toEqual(['msg_old', 'msg_failed']);
+  });
+
+  it('fills the cap from eligible messages only', async () => {
+    for (let i = 1; i <= 8; i++) await addMessage(`msg_fresh_${i}`, { received_at: beforeH20(60_000) });
+    // Newer than the fresh ones, so they come after them in the queue.
+    for (let i = 1; i <= 6; i++) {
+      await addMessage(`msg_failed_${i}`, { received_at: beforeH20(1000 - i), status: 'failed', attempts: 1 });
+    }
+    await handleScheduled(env, H20);
+    expect(vi.mocked(processMessage).mock.calls.map((call) => call[1])).toEqual(
+      [1, 2, 3, 4, 5].map((i) => `msg_failed_${i}`),
+    );
   });
 
   it('runs the steps in order', async () => {
@@ -183,8 +209,25 @@ describe('alerts', () => {
     await handleScheduled(env, H20);
     expect(alerts().slice(1)).toEqual(['1 sync(s) failed. Last error: HTTP 500']);
 
+    await addMessage('msg_2', { status: 'failed', attempts: 3, received_at: '2026-12-25T05:00:00.000Z' });
+    await addFailedSync('HTTP 502', '2026-12-25T05:00:00.000Z', 'tx_2');
     await handleScheduled(env, NEXT_DAY_H21);
     expect(alerts()).toHaveLength(4);
+  });
+
+  it('counts only failures of the last 24 hours', async () => {
+    await addMessage('msg_old', { status: 'failed', attempts: 3, error: 'old', received_at: beforeH20(DAY + 1) });
+    await addFailedSync('old', beforeH20(DAY + 1));
+    await handleScheduled(env, H20);
+    expect(alerts()).toEqual([]);
+
+    await addMessage('msg_edge', { status: 'failed', attempts: 3, error: 'edge', received_at: beforeH20(DAY) });
+    await addFailedSync('edge', beforeH20(DAY), 'tx_2');
+    await handleScheduled(env, H20);
+    expect(alerts()).toEqual([
+      '1 message(s) could not be parsed. Last error: edge',
+      '1 sync(s) failed. Last error: edge',
+    ]);
   });
 
   it('cuts the error to 200 characters and escapes it', async () => {

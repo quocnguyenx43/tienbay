@@ -24,7 +24,7 @@ const tx = (over: Partial<TransactionRow> = {}): TransactionRow => ({
   needs_review: 0,
   source_kind: 'text',
   image_key: null,
-  created_at: '2026-12-24T05:31:00.000Z',
+  created_at: '2026-01-01T00:00:00.000Z',
   ...over,
 });
 
@@ -47,7 +47,10 @@ beforeEach(async () => {
   await resetDb();
   await insertTransaction(DB, tx());
 });
-afterEach(() => vi.restoreAllMocks());
+afterEach(() => {
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+});
 
 describe('activeChannels', () => {
   it('needs both values of a channel', () => {
@@ -153,5 +156,42 @@ describe('retrySync', () => {
     expect(await rows()).toHaveLength(4);
     expect((await rows()).filter((row) => row.status === 'done')).toHaveLength(3);
     expect(await retrySync(env, 2)).toEqual({ done: 1, failed: 0 });
+  });
+
+  it('leaves a fresh first push to the ingest path', async () => {
+    const fetchSpy = mockNetwork();
+    const env = makeEnv(sheetsOn);
+    await DB.prepare('DELETE FROM transactions').run();
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-24T06:00:00.000Z'));
+    await insertTransaction(DB, tx({ id: 'tx_fresh', created_at: '2026-12-24T05:58:00.001Z' }));
+    expect(await retrySync(env, 10)).toEqual({ done: 0, failed: 0 });
+    expect(fetchSpy).not.toHaveBeenCalled();
+
+    // The fresh row is first in the queue but must not use up the limit.
+    await insertTransaction(DB, tx({ id: 'tx_old', created_at: '2026-12-24T05:58:00.000Z' }));
+    expect(await retrySync(env, 1)).toEqual({ done: 1, failed: 0 });
+    expect((await rows()).map((row) => row.status)).toEqual(['pending', 'done']);
+  });
+
+  it('retries a fresh row that already has an attempt', async () => {
+    mockNetwork(() => Response.json({ ok: false, error: 'no' }));
+    const env = makeEnv(sheetsOn);
+    await DB.prepare('UPDATE transactions SET created_at = ?').bind(new Date().toISOString()).run();
+    await syncTransaction(env, 'tx_1');
+    expect(await retrySync(env, 10)).toEqual({ done: 0, failed: 1 });
+  });
+
+  it('asks Notion for an existing page on every retry but not on the first push', async () => {
+    const env = makeEnv(notionOn);
+    const fetchSpy = mockNetwork();
+    const queries = () => fetchSpy.mock.calls.filter(([input]) => String(input).endsWith('/query')).length;
+    await syncTransaction(env, 'tx_1');
+    expect(queries()).toBe(0);
+    await DB.prepare('DELETE FROM sync_state').run();
+    fetchSpy.mockClear();
+    expect(await retrySync(env, 10)).toEqual({ done: 1, failed: 0 });
+    expect(queries()).toBe(1);
+    expect(await rows()).toMatchObject([{ attempts: 1 }]);
   });
 });

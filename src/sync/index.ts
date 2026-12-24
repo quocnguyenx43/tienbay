@@ -1,4 +1,4 @@
-import { getSetting, getTransaction, insertMissingSyncRows, listSyncToRetry, markSync, upsertSyncState } from '../db';
+import { getSetting, getTransaction, insertMissingSyncRows, markSync, upsertSyncState } from '../db';
 import { getConfig, type Env } from '../env';
 import { imageUrl } from '../images';
 import { nowIso, toLocalIso } from '../lib/time';
@@ -8,6 +8,8 @@ import { pushToSheets } from './sheets';
 
 const MAX_SYNC_ATTEMPTS = 5;
 const MAX_ERROR_LENGTH = 300;
+// The ingest request can still be doing the first push of a transaction this young.
+const INGEST_GRACE_MS = 2 * 60_000;
 
 export function activeChannels(env: Env): Channel[] {
   const channels: Channel[] = [];
@@ -43,7 +45,7 @@ export async function syncTransaction(env: Env, transactionId: string): Promise<
           const row = await env.DB.prepare('SELECT * FROM sync_state WHERE transaction_id = ? AND channel = ?')
             .bind(transactionId, channel)
             .first<SyncStateRow>();
-          if (row?.status === 'pending') await pushRow(env, row);
+          if (row?.status === 'pending') await pushRow(env, row, row.attempts);
         } catch (error) {
           logError(channel, error);
         }
@@ -60,9 +62,10 @@ export async function retrySync(env: Env, limit: number): Promise<{ done: number
     const channels = activeChannels(env);
     for (const channel of channels) await insertMissingSyncRows(env.DB, channel, nowIso());
     // One at a time: Notion allows about 3 requests a second, and parallel first pushes would each create a database.
-    for (const row of await listSyncToRetry(env.DB, channels, MAX_SYNC_ATTEMPTS, limit)) {
+    for (const row of await listRetryRows(env.DB, channels, limit)) {
       try {
-        if (await pushRow(env, row)) count.done++;
+        // At least 1, so that Notion looks for a page from a push that died before it recorded the attempt.
+        if (await pushRow(env, row, Math.max(row.attempts, 1))) count.done++;
         else count.failed++;
       } catch (error) {
         count.failed++;
@@ -75,7 +78,23 @@ export async function retrySync(env: Env, limit: number): Promise<{ done: number
   return count;
 }
 
-async function pushRow(env: Env, row: SyncStateRow): Promise<boolean> {
+// Filtered in SQL, so that skipped rows do not use up the limit.
+async function listRetryRows(db: D1Database, channels: Channel[], limit: number): Promise<SyncStateRow[]> {
+  if (channels.length === 0) return [];
+  const createdBefore = new Date(Date.now() - INGEST_GRACE_MS).toISOString();
+  const { results } = await db
+    .prepare(
+      `SELECT s.* FROM sync_state s LEFT JOIN transactions t ON t.id = s.transaction_id
+       WHERE s.status = 'pending' AND s.channel IN (${channels.map(() => '?').join(', ')}) AND s.attempts < ?
+         AND (s.attempts > 0 OR t.created_at IS NULL OR t.created_at <= ?)
+       ORDER BY s.updated_at, s.transaction_id LIMIT ?`,
+    )
+    .bind(...channels, MAX_SYNC_ATTEMPTS, createdBefore, limit)
+    .all<SyncStateRow>();
+  return results;
+}
+
+async function pushRow(env: Env, row: SyncStateRow, attempt: number): Promise<boolean> {
   let result: PushResult;
   try {
     const tx = await getTransaction(env.DB, row.transaction_id);
@@ -84,7 +103,7 @@ async function pushRow(env: Env, row: SyncStateRow): Promise<boolean> {
     } else {
       const payload = await buildPayload(env, tx);
       result =
-        row.channel === 'sheets' ? await pushToSheets(env, payload) : await pushToNotion(env, payload, row.attempts);
+        row.channel === 'sheets' ? await pushToSheets(env, payload) : await pushToNotion(env, payload, attempt);
     }
   } catch {
     // The thrown message is dropped because it can hold a URL or a secret.
