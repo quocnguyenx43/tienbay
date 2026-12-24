@@ -20,17 +20,22 @@ const CURRENCY = String.raw`(?:vnd|vnđ|đ|₫|d)(?![\p{L}\d])`;
 // Grouped by spaces, grouped by dots or commas, or plain; each with optional decimals. The space form is not
 // taken after "/" or ":" (a date or time) or before a ",000" group, so "tk 123 250,000" still gives 250,000.
 const NUMBER = String.raw`(?<![\d.,])(?:(?<![/:])\d{1,3}(?:[ \u00a0]\d{3}){1,5}(?!\d|[.,]\d{3})|\d{1,3}(?:[.,]\d{3})+|\d+)(?:[.,]\d{1,2}(?!\d))?`;
-// "nd" needs punctuation, so that a word that only contains these letters does not match.
-const MEMO_MARKER = String.raw`(?<![\p{L}\d])(?:nd(?=\s{0,5}[:.\-])|(?:noi dung|nội dung|loi nhan|lời nhắn|ghi chu|ghi chú|memo)(?!\p{L}))`;
+// "nd" needs punctuation or a following word, so that a word that only contains these letters does not match.
+const MEMO_MARKER = String.raw`(?<![\p{L}\d])(?:nd(?=\s{0,5}[:.\-]|\s{1,5}\p{L})|(?:noi dung|nội dung|loi nhan|lời nhắn|ghi chu|ghi chú|ly do|lý do|dien giai|diễn giải|mo ta|mô tả|memo)(?!\p{L}))`;
 const BALANCE_WORD = String.raw`(?<![\p{L}\d])(?:sd|so du|số dư)(?!\p{L})`;
 // Phrases that say money has already moved. A bare verb such as "nhan" is common in promotions.
-const COMPLETED = String.raw`(?<!\p{L})(?:vua nhan|vừa nhận|da nhan|đã nhận|vua chuyen|vừa chuyển|da chuyen|đã chuyển|da thanh toan|đã thanh toán|thanh toan thanh cong|thanh toán thành công|da tru|đã trừ|bi tru|bị trừ|duoc cong|được cộng|giao dich thanh cong|giao dịch thành công)(?!\p{L})`;
+const COMPLETED_IN = 'vua nhan|vừa nhận|da nhan|đã nhận|duoc cong|được cộng';
+const COMPLETED_OUT =
+  'vua chuyen|vừa chuyển|da chuyen|đã chuyển|da thanh toan|đã thanh toán|thanh toan thanh cong|thanh toán thành công|da tru|đã trừ|bi tru|bị trừ';
+const COMPLETED = String.raw`(?<!\p{L})(?:${COMPLETED_IN}|${COMPLETED_OUT}|giao dich thanh cong|giao dịch thành công)(?!\p{L})`;
 
 const NUMBERS = new RegExp(NUMBER, 'gu');
 const MEMO = new RegExp(MEMO_MARKER, 'u');
 const CURRENCY_NEXT = new RegExp(String.raw`^\s?${CURRENCY}`, 'u');
 // The sign of an amount. A "-" after a letter or digit joins a range, a date or a phone number.
 const SIGN_BEFORE = /(?<![\p{L}\d])[+\-−]\s?$/u;
+const INCOMING = new RegExp(String.raw`(?<!\p{L})(?:${COMPLETED_IN})(?!\p{L})`, 'u');
+const OUTGOING = new RegExp(String.raw`(?<!\p{L})(?:${COMPLETED_OUT})(?!\p{L})`, 'u');
 const DATE_OR_TIME_NEXT = /^[:/h]\d/;
 // Matches the text in front of a balance. It stays on one line, because a title can end in "số dư".
 // "biến động số dư" and "thay đổi số dư" announce the amount, not the balance.
@@ -38,6 +43,8 @@ const BALANCE_BEFORE = new RegExp(
   String.raw`(?<!(?:biến động|bien dong|thay đổi|thay doi) )${BALANCE_WORD}(?:[ \u00a0]{0,3}(?:[:=]|là|la|vnd|hien tai|hiện tại|cuoi|cuối|tk(?: ?[\dx*]{3,30}(?= {0,3}(?:[:=]|là|la )))?)){0,4}[ \u00a0]{0,3}(?:[+\-−] ?)?$`,
   'u',
 );
+// In "SD TK 0071xxx555" the digits are the account number. The balance comes after it.
+const TK_BEFORE = /(?<![\p{L}\d])tk ?$/u;
 // A signed amount with a currency marker. The lookbehind skips price ranges such as "50.000đ - 100.000đ".
 const SIGNED_AMOUNT = new RegExp(
   String.raw`(?<!(?:đ|₫|vnd|vnđ|\dk|\dd)\s*)(?<![\p{L}\d.,])[+\-−]\s?\d[\d.,]*\s?${CURRENCY}`,
@@ -130,21 +137,36 @@ function normalise(msg: MessageRow): string {
 
 // The bank writes the part before the first memo marker. The sender of the money writes the rest.
 // Amounts are numbers with a sign or a currency marker; a number after a balance keyword is a balance.
-function bankNumbers(text: string): { hasMemo: boolean; amounts: Set<number>; balances: Set<number> } {
+function bankNumbers(text: string) {
   const memo = MEMO.exec(text);
   const bank = memo ? text.slice(0, memo.index) : text;
   const amounts = new Set<number>();
   const balances = new Set<number>();
+  // The directions that the signs of the amounts say.
+  const signs = new Set<'in' | 'out'>();
   for (const match of bank.matchAll(NUMBERS)) {
     const value = Number(match[0].replace(/[.,]\d{1,2}$/, '').replace(/\D/g, ''));
     const before = bank.slice(Math.max(0, match.index - 80), match.index);
     const after = bank.slice(match.index + match[0].length, match.index + match[0].length + 8);
-    if (BALANCE_BEFORE.test(before)) balances.add(value);
-    else if (CURRENCY_NEXT.test(after) || (SIGN_BEFORE.test(before) && !DATE_OR_TIME_NEXT.test(after))) {
-      amounts.add(value);
+    if (BALANCE_BEFORE.test(before)) {
+      const isAccount = TK_BEFORE.test(before) && /^\d+$/.test(match[0]) && !CURRENCY_NEXT.test(after);
+      if (!isAccount) balances.add(value);
+    } else {
+      const sign = SIGN_BEFORE.exec(before)?.[0][0];
+      if (CURRENCY_NEXT.test(after) || (sign && !DATE_OR_TIME_NEXT.test(after))) {
+        amounts.add(value);
+        if (sign) signs.add(sign === '+' ? 'in' : 'out');
+      }
     }
   }
-  return { hasMemo: memo !== null, amounts, balances };
+  return { bank, hasMemo: memo !== null, amounts, balances, signs };
+}
+
+// A memo can tell the model that money went the other way, so compare with the signs, else with the bank's wording.
+function directionAgrees(direction: 'in' | 'out', bank: string, signs: Set<'in' | 'out'>): boolean {
+  if (signs.size > 0) return signs.size === 1 && signs.has(direction);
+  const incoming = INCOMING.test(bank);
+  return incoming === OUTGOING.test(bank) || incoming === (direction === 'in');
 }
 
 function looksLikeTransaction(text: string): boolean {
@@ -298,12 +320,14 @@ function readAnswer(output: unknown, msg: MessageRow, config: Config): Answer {
   let confidence = Math.min(Math.max(value.confidence, 0), 1);
   // A screenshot has no source text to compare with.
   if (msg.kind === 'text') {
-    const { amounts, balances } = bankNumbers(normalise(msg));
-    const balanceFound = balance === null || balances.has(Math.abs(balance));
+    const { bank, amounts, balances, signs } = bankNumbers(normalise(msg));
+    const balanceFound = balance === null || (balances.size === 1 && balances.has(Math.abs(balance)));
     if (!balanceFound) balance = null;
     // With two different amounts in the bank part, the model may have taken the wrong one.
     const amountFound = amounts.size === 1 && amounts.has(value.amount);
-    if (!balanceFound || !amountFound) confidence = Math.min(confidence, UNVERIFIED_CONFIDENCE);
+    if (!balanceFound || !amountFound || !directionAgrees(value.direction, bank, signs)) {
+      confidence = Math.min(confidence, UNVERIFIED_CONFIDENCE);
+    }
   }
   return {
     ok: true,

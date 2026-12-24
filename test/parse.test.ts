@@ -325,11 +325,11 @@ describe('check against the source text', () => {
     expect(await capped(body, { amount })).toBe(0.3);
   });
 
-  it.each(['ND:', 'nd -', 'ND.', 'Noi dung', 'Nội dung:', 'NỘI DUNG GIAO DỊCH:', 'Loi nhan:', 'Lời nhắn:', 'Ghi chu:', 'Ghi chú:', 'Memo:'])(
+  it.each(['ND:', 'nd -', 'ND.', 'Noi dung', 'Nội dung:', 'NỘI DUNG GIAO DỊCH:', 'Loi nhan:', 'Lời nhắn:', 'Ghi chu:', 'Ghi chú:', 'Memo:', 'Ly do:', 'Lý do:', 'Dien giai:', 'Diễn giải:', 'Mo ta', 'Mô tả', 'ND', 'nd'])(
     'does not read the amount after the marker %s',
     async (marker) => {
-      expect(await capped(`-250,000VND. ${marker} 7,000VND`.normalize('NFD'), { amount: 7000 })).toBe(0.3);
-      expect(await capped(`-250,000VND. ${marker} 7,000VND`, {})).toBe(0.9);
+      expect(await capped(`-250,000VND. ${marker} tien 7,000VND`.normalize('NFD'), { amount: 7000 })).toBe(0.3);
+      expect(await capped(`-250,000VND. ${marker} tien 7,000VND`, {})).toBe(0.9);
     },
   );
 
@@ -350,12 +350,65 @@ describe('check against the source text', () => {
   });
 
   it('reads the amount under a title that ends in a balance keyword', async () => {
-    expect(await capped('+250,000VND', {})).toBe(0.9);
+    expect(await capped('+250,000VND', { direction: 'in' })).toBe(0.9);
   });
 
   it('drops a balance that is only in the memo', async () => {
     const tx = await parsed({ balance: 9000 }, message({ body: '-250,000VND. ND: SD 9,000VND' }));
     expect(tx).toMatchObject({ balance: null, confidence: 0.3 });
+  });
+
+  const FLIPPED = 'TK 0001xxx789 -250,000VND luc 12:31 24/12. SD 4,120,000VND. ND: day la tien nhan duoc';
+  const PHRASED = 'Ban vua nhan 2.000.000d tu TRAN VAN THU. Loi nhan: toi vua chuyen cho ban';
+
+  it.each([
+    ['a minus sign', FLIPPED, 250000, 'out'],
+    ['a plus sign', 'TK 0001xxx789 +2,000,000VND. SD 6,120,000VND. ND: tien di', 2000000, 'in'],
+    ['a U+2212 minus', 'TK 0001xxx789 \u2212250,000VND. ND: tien nhan', 250000, 'out'],
+    ['an incoming phrase', PHRASED, 2000000, 'in'],
+    ['an outgoing phrase', 'Quy khach da thanh toan 1.200.000 VND tai SHOP ABC', 1200000, 'out'],
+  ])('flags a direction that disagrees with %s', async (_name, body, amount, direction) => {
+    const flipped = direction === 'in' ? 'out' : 'in';
+    expect(await capped(body, { amount, direction })).toBe(0.9);
+    expect(await capped(body, { amount, direction: flipped })).toBe(0.3);
+  });
+
+  it.each([
+    'GD 250,000 VND tai SHOP ABC',
+    'Ban da nhan hoa don, da thanh toan 250,000 VND',
+  ])('does not judge the direction of %s', async (body) => {
+    expect(await capped(body, { direction: 'in' })).toBe(0.9);
+    expect(await capped(body, { direction: 'out' })).toBe(0.9);
+  });
+
+  it('drops a balance when the bank part has two', async () => {
+    const msg = message({ body: '-250,000VND. SD 4,120,000VND. So du 9,000,000VND' });
+    for (const balance of [4120000, 9000000]) {
+      expect(await parsed({ balance }, msg)).toMatchObject({ balance: null, confidence: 0.3 });
+    }
+  });
+
+  it.each([
+    'TK 0071xxx555 -250,000VND luc 12:31 24/12. So du TK 0071xxx555 la 4,120,000VND. ND: an trua',
+    'TK 0071xxx555 -250,000VND. Số dư TK 0071xxx555 là 4,120,000VND',
+    'TK 0071xxx555 -250,000VND. SD TK 19031234: 4,120,000VND',
+  ])('does not take the account number for a balance in %s', async (body) => {
+    expect(await parsed({}, message({ body }))).toMatchObject({ balance: 4120000, confidence: 0.9 });
+  });
+
+  it('rejects an account number as the balance', async () => {
+    const tx = await parsed({ balance: 19031234 }, message({ body: '-250,000VND. SD TK 19031234: 4,120,000VND' }));
+    expect(tx).toMatchObject({ balance: null, confidence: 0.3 });
+  });
+
+  it('splits at "ND" before a word', async () => {
+    const body = '-250,000VND. ND chuyen tien 5,000,000d';
+    expect(await capped(body, { amount: 5000000 })).toBe(0.3);
+    expect(await capped(body, {})).toBe(0.9);
+  });
+
+  it.each(['VND', 'ANDROID', 'hand'])('does not split at the word %s', async (word) => {
+    expect(await capped(`${word} chuyen -250,000VND`, {})).toBe(0.9);
   });
 
   it('checks a long adversarial message quickly', async () => {
