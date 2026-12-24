@@ -328,8 +328,8 @@ describe('check against the source text', () => {
   it.each(['ND:', 'nd -', 'ND.', 'Noi dung', 'Nội dung:', 'NỘI DUNG GIAO DỊCH:', 'Loi nhan:', 'Lời nhắn:', 'Ghi chu:', 'Ghi chú:', 'Memo:', 'Ly do:', 'Lý do:', 'Dien giai:', 'Diễn giải:', 'Mo ta', 'Mô tả', 'ND', 'nd'])(
     'does not read the amount after the marker %s',
     async (marker) => {
-      expect(await capped(`-250,000VND. ${marker} tien 7,000VND`.normalize('NFD'), { amount: 7000 })).toBe(0.3);
-      expect(await capped(`-250,000VND. ${marker} tien 7,000VND`, {})).toBe(0.9);
+      expect(await capped(`-250,000VND. ${marker} 7,000VND`.normalize('NFD'), { amount: 7000 })).toBe(0.3);
+      expect(await capped(`-250,000VND. ${marker} 7,000VND`, {})).toBe(0.9);
     },
   );
 
@@ -343,7 +343,7 @@ describe('check against the source text', () => {
   it.each([
     'Biến động số dư -250,000VND luc 12:31 - 24/12',
     'GD: -250,000VND - 12:31 24-12. So du hien tai: 4,120,000VND',
-    'Ngay 24/12 250 000d. SD cuoi la 4 120 000',
+    'Ngay 24/12 da thanh toan 250 000d. SD cuoi la 4 120 000',
     'SD TK 0071xxx555 -250,000VND. Số dư TK 0071xxx555 là 4,120,000VND',
   ])('finds one amount in %s', async (body) => {
     expect(await capped(body, {})).toBe(0.9);
@@ -374,11 +374,21 @@ describe('check against the source text', () => {
   });
 
   it.each([
-    'GD 250,000 VND tai SHOP ABC',
-    'Ban da nhan hoa don, da thanh toan 250,000 VND',
-  ])('does not judge the direction of %s', async (body) => {
-    expect(await capped(body, { direction: 'in' })).toBe(0.9);
-    expect(await capped(body, { direction: 'out' })).toBe(0.9);
+    ['no phrase', 'TK 0001xxx789 250,000VND luc 12:31. ND: an trua'],
+    ['a phrase only after the amount', 'GD 250,000 VND, da thanh toan'],
+  ])('does not verify an unsigned amount with %s', async (_name, body) => {
+    expect(await capped(body, { direction: 'in' })).toBe(0.3);
+    expect(await capped(body, { direction: 'out' })).toBe(0.3);
+  });
+
+  it.each([
+    ['Ban vua nhan 2.000.000d tu TRAN VAN THU. Loi nhan: tra tien nha', 2000000, 'in'],
+    ['Ban vua nhan 2.000.000d tu CONG TY DA CHUYEN PHAT', 2000000, 'in'],
+    ['Ban da nhan hoa don, da thanh toan 250,000 VND', 250000, 'out'],
+    ['Quy khach da thanh toan thanh cong 1.200.000 VND tai SHOP ABC', 1200000, 'out'],
+  ])('takes the direction from the phrase before the amount in %s', async (body, amount, direction) => {
+    expect(await capped(body, { amount, direction })).toBe(0.9);
+    expect(await capped(body, { amount, direction: direction === 'in' ? 'out' : 'in' })).toBe(0.3);
   });
 
   it('drops a balance when the bank part has two', async () => {
@@ -407,7 +417,15 @@ describe('check against the source text', () => {
     expect(await capped(body, {})).toBe(0.9);
   });
 
-  it.each(['VND', 'ANDROID', 'hand'])('does not split at the word %s', async (word) => {
+  it('does not take an amount or a balance after "ND" and a number', async () => {
+    const body = 'TK 0001xxx789 -250,000VND. ND 5,000,000d';
+    expect(await capped(body, { amount: 5000000 })).toBe(0.3);
+    expect(await capped(body, {})).toBe(0.9);
+    const forged = message({ body: 'TK 0001xxx789 -250,000VND. ND SD 9,999,999VND' });
+    expect(await parsed({ balance: 9999999 }, forged)).toMatchObject({ balance: null, confidence: 0.3 });
+  });
+
+  it.each(['VND', 'ANDROID', 'hand', 'nd5'])('does not split at the word %s', async (word) => {
     expect(await capped(`${word} chuyen -250,000VND`, {})).toBe(0.9);
   });
 
