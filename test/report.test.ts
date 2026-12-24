@@ -173,6 +173,13 @@ describe('buildDailyReport', () => {
     );
   });
 
+  it('adds the day when the last message is from another local day', async () => {
+    await addMessage({ received_at: BEFORE });
+    expect(await buildDailyReport(env, DATE)).toContain('Last message 23/12 23:59.');
+    await addMessage({ received_at: AFTER });
+    expect(await buildDailyReport(env, DATE)).toContain('Last message 25/12 00:00.');
+  });
+
   it('leaves out Top and Largest when there is only money in', async () => {
     await addTx({ direction: 'in', amount: 1234567890, category: 'Income' });
     const report = await buildDailyReport(env, DATE);

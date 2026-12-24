@@ -102,12 +102,18 @@ export async function buildDailyReport(env: Env, date: string): Promise<string> 
   }
   if (health.needs_review > 0) lines.push(`Needs review: ${health.needs_review}`);
 
-  const last = health.last_message_at ? toLocalIso(health.last_message_at, timezone).slice(11, 16) : 'none';
+  const last = health.last_message_at ? lastMessageTime(health.last_message_at, date, timezone) : 'none';
   lines.push(
     `Health: ${health.received} received, ${health.parsed} parsed, ${health.ignored} ignored, ` +
       `${health.failed} failed. Sync backlog ${health.sync_backlog}. Last message ${last}.`,
   );
   return lines.join('\n');
+}
+
+function lastMessageTime(utc: string, reportDate: string, timezone: string): string {
+  const local = toLocalIso(utc, timezone);
+  const time = local.slice(11, 16);
+  return local.startsWith(reportDate) ? time : `${local.slice(8, 10)}/${local.slice(5, 7)} ${time}`;
 }
 
 function money(amount: number): string {
