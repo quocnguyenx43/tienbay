@@ -1,4 +1,5 @@
 # tienbay
+[![CI](https://github.com/quocnguyenx43/tienbay/actions/workflows/ci.yml/badge.svg)](https://github.com/quocnguyenx43/tienbay/actions/workflows/ci.yml)
 
 tienbay turns bank and wallet notifications on your iPhone into a transaction table that you own. It runs in your own Cloudflare account on the Workers Free plan.
 
@@ -216,6 +217,10 @@ The Workers AI binding calls your Cloudflare account also in local development, 
 | `make test` | Run the tests |
 | `make typecheck` | Check types |
 | `make deploy` | Deploy and apply database migrations |
+
+### Releases
+
+To release, set the same version in `package.json` and `src/env.ts`. Commit the change, then push a tag `vX.Y.Z`. The Release workflow checks the code and creates the GitHub Release.
 
 ## Appflare
 
