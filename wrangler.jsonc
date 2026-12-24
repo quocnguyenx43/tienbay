@@ -1,0 +1,22 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "tienbay",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-08-15",
+  "compatibility_flags": ["nodejs_compat"],
+  // No resource IDs on purpose: wrangler and the Deploy to Cloudflare button create the database and the namespace.
+  "d1_databases": [
+    { "binding": "DB", "database_name": "tienbay", "migrations_dir": "migrations" }
+  ],
+  "kv_namespaces": [{ "binding": "IMAGES" }],
+  "ai": { "binding": "AI" },
+  "triggers": { "crons": ["0 * * * *"] },
+  "vars": {
+    "TIMEZONE": "Asia/Ho_Chi_Minh",
+    "REPORT_HOUR": "21",
+    "PARSE_MODEL": "@cf/google/gemma-4-26b-a4b-it",
+    "CATEGORIES": "Food,Transport,Shopping,Bills,Health,Entertainment,Transfer,Income,Other",
+    "IMAGE_RETENTION_DAYS": "90"
+  },
+  "observability": { "enabled": true }
+}
