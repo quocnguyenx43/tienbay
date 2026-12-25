@@ -169,7 +169,7 @@ Example client config. The key names differ between clients:
 | `CATEGORIES` | Var | No | `Food,Transport,Shopping,Bills,Health,Entertainment,Transfer,Income,Other` |
 | `IMAGE_RETENTION_DAYS` | Var | No | `90` |
 
-Vars live in `wrangler.jsonc`. Change them there in your copy of the repository and deploy again.
+Vars for the cf CLI live in `cloudflare.config.ts`. Change them there in your copy of the repository and deploy again.
 
 ## Behaviour to Know
 
@@ -210,7 +210,7 @@ make migrate-local
 make dev
 ```
 
-The Workers AI binding calls your Cloudflare account also in local development, so sign in with `npx wrangler login` first.
+The Workers AI binding calls your Cloudflare account also in local development, so complete the Cloudflare sign-in prompt when `make dev` starts.
 
 | Command | Use |
 | --- | --- |
