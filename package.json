@@ -7,10 +7,10 @@
   "type": "module",
   "scripts": {
     "dev": "cf dev -- --persist-to .wrangler/state",
-    "deploy": "cf build && cf deploy && cf d1 migrations apply 2e9b11a7-2045-458f-8d21-c4e7da18cdae --dir migrations",
+    "deploy": "cf build && cf deploy && wrangler d1 migrations apply DB --remote",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "migrate-local": "cf d1 migrations apply 2e9b11a7-2045-458f-8d21-c4e7da18cdae --local --persist-to .wrangler/state --dir migrations",
+    "migrate-local": "wrangler d1 migrations apply DB --local --persist-to .wrangler/state",
     "build": "cf build",
     "cf-typegen": "cf workers types"
   },
