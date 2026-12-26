@@ -124,7 +124,7 @@
     },
     {
       "type": "markdown",
-      "content": "**Add Google Sheets, Notion or Telegram (optional).** Follow the [setup steps](https://github.com/quocnguyenx43/tienbay#3-turn-on-channels-optional), then fill in both fields of the service in this app's settings."
+      "content": "**Add Google Sheets, Notion or Telegram (optional).** Follow the [setup steps](https://github.com/quocnguyenx43/tienbay/blob/main/docs/channels.md), then fill in both fields of the service in this app's settings."
     }
   ]
 }
