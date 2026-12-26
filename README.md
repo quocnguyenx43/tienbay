@@ -225,7 +225,7 @@ To release, set the same version in `package.json` and `src/env.ts`. Commit the 
 
 ## Appflare
 
-tienbay is not listed in the Appflare catalog. The catalog needs 50 GitHub stars first. The manifest is in [appflare/](appflare/README.md).
+tienbay is not listed in the [Appflare catalog](https://github.com/appflare/catalog), which needs 50 GitHub stars first. The files in [appflare/](appflare/) are the catalog entry: to submit it, set `source` to the commit of the latest release tag in `appflare.jsonc`, update the links in `MEDIA.md`, and copy the folder to `apps/tienbay/`. Follow the [catalog guide](https://github.com/appflare/catalog/blob/main/CONTRIBUTING.md).
 
 ## References
 
