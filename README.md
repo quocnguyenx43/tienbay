@@ -59,7 +59,7 @@ You need a Cloudflare account and a GitHub or GitLab account. Run `openssl rand 
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/quocnguyenx43/tienbay)
 
-Paste the two keys when it asks, and leave the other six fields empty. When `<your app URL>/health` answers `"ok":true`, [connect your iPhone](shortcuts/README.md).
+Paste the two keys when it asks, and leave the other six fields empty. Then open `<your app URL>/setup` and scan the QR code with your iPhone. The page gives you two ready-made shortcuts. You can also [build them by hand](shortcuts/README.md).
 
 <details>
 <summary>Deploy from a terminal instead</summary>
