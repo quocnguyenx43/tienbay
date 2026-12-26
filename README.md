@@ -90,10 +90,11 @@ The original text of every message is kept until you delete it, OTP codes includ
 
 If tienbay helped you find where your money went, some of it can fly to me.
 
-<!-- TODO: replace the next line with the link. Buy Me a Coffee button:
-[![Buy me a coffee](https://img.shields.io/badge/buy_me_a_coffee-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/YOUR_NAME)
--->
-*Link coming soon.*
+From anywhere: [send it with PayPal](https://www.paypal.com/paypalme/quocnguyenx43).
+
+From Vietnam: scan this with MoMo or any bank app that reads VietQR.
+
+<img alt="MoMo and VietQR code to send a coffee to the author of tienbay" src="docs/images/momo-qr.jpg" width="260">
 
 ## More
 
