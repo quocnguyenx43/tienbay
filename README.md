@@ -217,7 +217,8 @@ The Workers AI binding calls your Cloudflare account also in local development, 
 | `make test` | Run the tests |
 | `make smoke` | Send test messages to the app that `make dev` runs (macOS, uses real Workers AI) |
 | `make typecheck` | Check types |
-| `make deploy` | Deploy and apply database migrations |
+| `make keys` | Create `.dev.vars.production` with new random keys. Git ignores this file |
+| `make deploy` | Deploy with the keys in `.dev.vars.production` and apply database migrations |
 
 ### Releases
 
