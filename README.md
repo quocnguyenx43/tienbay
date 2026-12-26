@@ -215,6 +215,7 @@ The Workers AI binding calls your Cloudflare account also in local development, 
 | Command | Use |
 | --- | --- |
 | `make test` | Run the tests |
+| `make smoke` | Send test messages to the app that `make dev` runs (macOS, uses real Workers AI) |
 | `make typecheck` | Check types |
 | `make deploy` | Deploy and apply database migrations |
 

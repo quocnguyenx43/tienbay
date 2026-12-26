@@ -9,7 +9,7 @@
     { "binding": "DB", "database_name": "tienbay", "migrations_dir": "migrations" }
   ],
   "kv_namespaces": [{ "binding": "IMAGES" }],
-  "ai": { "binding": "AI" },
+  "ai": { "binding": "AI", "remote": true },
   "triggers": { "crons": ["0 * * * *"] },
   "vars": {
     "TIMEZONE": "Asia/Ho_Chi_Minh",
