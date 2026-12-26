@@ -169,7 +169,7 @@ Example client config. The key names differ between clients:
 | `CATEGORIES` | Var | No | `Food,Transport,Shopping,Bills,Health,Entertainment,Transfer,Income,Other` |
 | `IMAGE_RETENTION_DAYS` | Var | No | `90` |
 
-Vars live in `wrangler.jsonc`. Change them there in your copy of the repository and deploy again.
+Vars for the cf CLI live in `cloudflare.config.ts`. Change them there in your copy of the repository and deploy again.
 
 ## Behaviour to Know
 
@@ -210,7 +210,7 @@ make migrate-local
 make dev
 ```
 
-The Workers AI binding calls your Cloudflare account also in local development, so sign in with `npx wrangler login` first.
+The Workers AI binding calls your Cloudflare account also in local development, so complete the Cloudflare sign-in prompt when `make dev` starts.
 
 | Command | Use |
 | --- | --- |
@@ -225,7 +225,7 @@ To release, set the same version in `package.json` and `src/env.ts`. Commit the 
 
 ## Appflare
 
-tienbay is not listed in the Appflare catalog. The catalog needs 50 GitHub stars first. The manifest is in [appflare/](appflare/README.md).
+tienbay is not listed in the [Appflare catalog](https://github.com/appflare/catalog), which needs 50 GitHub stars first. The files in [appflare/](appflare/) are the catalog entry: to submit it, set `source` to the commit of the latest release tag in `appflare.jsonc`, update the links in `MEDIA.md`, and copy the folder to `apps/tienbay/`. Follow the [catalog guide](https://github.com/appflare/catalog/blob/main/CONTRIBUTING.md).
 
 ## References
 

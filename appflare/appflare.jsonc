@@ -2,25 +2,25 @@
   "$schema": "https://appflare.github.io/catalog/schema/v1.json",
   "slug": "tienbay",
   "name": "tienbay",
-  "summary": "Turns bank and wallet notifications from your iPhone into a transaction table in your own Cloudflare account. It can sync to Google Sheets and Notion, send a daily Telegram report, and answer AI agents over MCP.",
+  "summary": "Turns the bank and wallet notifications on your iPhone into a transaction table in your own Cloudflare account, with Google Sheets and Notion sync, a daily Telegram report, and an MCP server for AI agents.",
   "tagline": "Turn iPhone bank notifications into a transaction table you own",
   "features": [
-    "Record transactions from notification text or a screenshot",
-    "Read amount, bank and category with Workers AI",
-    "Send each transaction to Google Sheets and Notion",
+    "Record a transaction from a bank notification or a screenshot",
+    "Get the amount, bank, balance and category filled in for you",
+    "See every transaction in Google Sheets or Notion",
     "Get a daily spending report in Telegram",
-    "Ask your AI agent about your transactions over MCP"
+    "Ask your AI agent where your money went",
+    "Keep your bank messages in your own account"
   ],
   "repo": "quocnguyenx43/tienbay",
   "license": "MIT",
   "categories": ["finance", "ai"],
+  "authors": [{ "name": "Quoc Nguyen", "github": "quocnguyenx43" }],
   "maintainers": ["quocnguyenx43"],
-  // Replace sha with the commit of the tag before you submit.
-  "source": { "ref": "v0.1.0", "sha": "0000000000000000000000000000000000000000" },
+  "source": { "ref": "v0.1.0", "sha": "a8462d0b9323908bdf4cfa1969a2830be4aac396" },
   "install": {
     "packageManager": "npm",
     "wranglerConfig": "wrangler.jsonc",
-    // Checks D1 and needs no key and no data.
     "health": { "path": "/health" }
   },
   "plan": "free",
@@ -29,51 +29,51 @@
     {
       "name": "INGEST_KEY",
       "label": "Ingest key",
-      "help": "The iPhone Shortcuts send this key. Copy it now.",
+      "help": "Your iPhone sends this key with each message. Copy it now: you paste it into the Shortcuts.",
       "generate": "password"
     },
     {
       "name": "MCP_KEY",
       "label": "MCP key",
-      "help": "Your AI agent sends this key to read your data. Copy it now.",
+      "help": "Your AI agent uses this key to read your transactions. Copy it now, and give it only to an agent you trust.",
       "generate": "password"
     },
     {
       "name": "SHEETS_WEBHOOK_URL",
       "label": "Google Sheets web app URL",
-      "help": "The Apps Script web app URL that ends in /exec. Set it together with the Google Sheets secret.",
+      "help": "Adds each transaction to your sheet. Paste the Apps Script address that ends in /exec, and fill in the Google Sheets secret too.",
       "optional": true
     },
     {
       "name": "SHEETS_SECRET",
       "label": "Google Sheets secret",
-      "help": "The same value as SECRET in integrations/sheets.gs.",
+      "help": "The long random text that you put in SECRET in the Apps Script.",
       "optional": true
     },
     {
       "name": "NOTION_TOKEN",
       "label": "Notion token",
-      "help": "Token of a Notion internal connection. Set it together with the Notion page ID.",
+      "help": "Adds each transaction to a Notion database. Paste the token of an internal connection, and fill in the Notion page ID too.",
       "link": { "label": "Create a token", "url": "https://www.notion.so/profile/integrations" },
       "optional": true
     },
     {
       "name": "NOTION_PAGE_ID",
       "label": "Notion page ID",
-      "help": "ID of a page that the connection can access. tienbay creates its database under this page.",
+      "help": "The 32-character code at the end of the page link. Add your connection to this page first; tienbay creates its database there.",
       "optional": true
     },
     {
       "name": "TELEGRAM_BOT_TOKEN",
       "label": "Telegram bot token",
-      "help": "Token that BotFather gives you. Set it together with the chat ID.",
+      "help": "Sends you a daily report. Send /newbot to @BotFather, paste the token it gives you, and fill in the chat ID too.",
       "link": { "label": "Create a bot", "url": "https://t.me/BotFather" },
       "optional": true
     },
     {
       "name": "TELEGRAM_CHAT_ID",
       "label": "Telegram chat ID",
-      "help": "ID of your chat with the bot. The daily report goes there.",
+      "help": "Where the report goes: the number of your chat with the bot. Send /start to the bot first.",
       "optional": true
     }
   ],
@@ -81,42 +81,50 @@
     {
       "name": "TIMEZONE",
       "label": "Time zone",
-      "help": "IANA time zone name, used for dates and the daily report.",
+      "help": "Used for dates and the daily report, for example Asia/Ho_Chi_Minh.",
       "default": "Asia/Ho_Chi_Minh"
     },
     {
       "name": "REPORT_HOUR",
       "label": "Report hour",
-      "help": "Local hour from 0 to 23 after which the daily report is sent.",
+      "help": "The daily Telegram report is sent after this hour, from 0 to 23, in your time zone.",
       "default": "21"
     },
     {
       "name": "PARSE_MODEL",
-      "label": "Parse model",
-      "help": "Workers AI model that reads text and screenshots.",
+      "label": "AI model",
+      "help": "The Workers AI model that reads your messages. It must be able to read images. Keep the default if you are not sure.",
       "default": "@cf/google/gemma-4-26b-a4b-it"
     },
     {
       "name": "CATEGORIES",
       "label": "Categories",
-      "help": "Comma-separated category list.",
+      "help": "The spending categories the AI chooses from, separated by commas. Keep Other: it is used when nothing fits.",
       "default": "Food,Transport,Shopping,Bills,Health,Entertainment,Transfer,Income,Other"
     },
     {
       "name": "IMAGE_RETENTION_DAYS",
       "label": "Screenshot retention (days)",
-      "help": "Stored screenshots are deleted after this many days.",
+      "help": "Screenshots are deleted after this many days. The transactions stay.",
       "default": "90"
     }
   ],
   "postInstall": [
     {
       "type": "markdown",
-      "content": "Your app is at {{appUrl}}. Build the two iPhone Shortcuts with [these steps](https://github.com/quocnguyenx43/tienbay/blob/main/shortcuts/README.md). They post to `{{appUrl}}/ingest` with the ingest key."
+      "content": "**Connect your iPhone.** Follow the [Shortcuts guide](https://github.com/quocnguyenx43/tienbay/blob/main/shortcuts/README.md). Use `{{appUrl}}/ingest` as the URL and your ingest key in the `Authorization: Bearer <ingest key>` header."
     },
     {
       "type": "markdown",
-      "content": "Connect an MCP client to `{{appUrl}}/mcp` with the header `Authorization: Bearer <MCP key>`. To set up Google Sheets, Notion or Telegram, follow the [README](https://github.com/quocnguyenx43/tienbay#readme)."
+      "content": "**Send a first transaction.** Share a screenshot of a bank message with the shortcut. tienbay has no web page of its own: the transaction appears in Google Sheets or Notion if you turned them on, or you can ask your AI agent."
+    },
+    {
+      "type": "markdown",
+      "content": "**Connect an AI agent (optional).** Add `{{appUrl}}/mcp` (Streamable HTTP) to your MCP client, with your MCP key in the `Authorization: Bearer <MCP key>` header. Then ask: \"How much did I spend on food this week?\""
+    },
+    {
+      "type": "markdown",
+      "content": "**Add Google Sheets, Notion or Telegram (optional).** Follow the [setup steps](https://github.com/quocnguyenx43/tienbay#3-turn-on-channels-optional), then fill in both fields of the service in this app's settings."
     }
   ]
 }
