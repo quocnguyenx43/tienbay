@@ -90,7 +90,7 @@ The original text of every message is kept until you delete it, OTP codes includ
 
 If tienbay helped you find where your money went, some of it can fly to me.
 
-From anywhere: [send it with PayPal](https://www.paypal.com/paypalme/quocnguyenx43).
+From anywhere: [send it with PayPal (https://www.paypal.com/paypalme/quocnguyenx43)](https://www.paypal.com/paypalme/quocnguyenx43).
 
 From Vietnam: scan this with MoMo or any bank app that reads VietQR.
 
