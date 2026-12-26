@@ -19,6 +19,14 @@ describe('setup page', () => {
     expect(html).not.toContain(env.MCP_KEY);
   });
 
+  it('moves plain http to https, except on localhost', async () => {
+    const open = (url: string) => worker.fetch(new Request(url, { redirect: 'manual' }), env, createExecutionContext());
+    const response = await open('http://app.test/setup');
+    expect(response.status).toBe(301);
+    expect(response.headers.get('Location')).toBe('https://app.test/setup');
+    expect((await open('http://localhost:8787/setup')).status).toBe(200);
+  });
+
   it('links only to shortcuts that exist', async () => {
     const html = await (await call('/setup')).text();
     const links = [...html.matchAll(/href="([^"]+)"/g)].map((match) => match[1]);

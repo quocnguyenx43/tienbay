@@ -24,7 +24,13 @@ export function handleShortcut(name: string): Response {
 
 // Public on purpose, so it must never show a key.
 export function handleSetup(request: Request): Response {
-  const { origin } = new URL(request.url);
+  const url = new URL(request.url);
+  // The user copies this address into the shortcuts, which send the key to it, so it must be https.
+  if (url.protocol === 'http:' && url.hostname !== 'localhost') {
+    url.protocol = 'https:';
+    return Response.redirect(url.href, 301);
+  }
+  const { origin } = url;
   const nonce = crypto.randomUUID();
   return new Response(page(origin, nonce), {
     headers: {
