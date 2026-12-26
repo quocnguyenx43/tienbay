@@ -4,7 +4,7 @@ import { handleImageGet } from './images';
 import { handleIngest } from './ingest';
 import { json } from './lib/http';
 import { handleMcp } from './mcp';
-import { handleSetup, handleShortcut } from './setup';
+import { handleSetup } from './setup';
 import { handleHealth, handleStatus } from './status';
 
 export default {
@@ -31,11 +31,7 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (get && pathname === '/status') return handleStatus(request, env);
   if (request.method === 'POST' && pathname === '/ingest') return handleIngest(request, env, ctx);
   if (pathname === '/mcp') return handleMcp(request, env, ctx);
-
   if (get && pathname === '/setup') return handleSetup(request);
-
-  const shortcut = get ? /^\/setup\/([\w-]+)\.shortcut$/.exec(pathname) : null;
-  if (shortcut) return handleShortcut(shortcut[1]);
 
   const image = get ? /^\/img\/([\w-]+)$/.exec(pathname) : null;
   if (image) return handleImageGet(request, env, image[1]);

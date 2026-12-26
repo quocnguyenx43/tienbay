@@ -21,7 +21,11 @@ The Workers AI binding calls your Cloudflare account also in local development, 
 
 ## iPhone Shortcuts
 
-`python3 scripts/build_shortcuts.py` builds and signs the shortcuts that `/setup` offers. It needs macOS. Do not share an iCloud link of a shortcut that holds your own key.
+The QR codes on `/setup` open the iCloud links in `src/setup.ts`. To change a shortcut:
+
+1. On a Mac, run `python3 scripts/build_shortcuts.py` and open the new files in `shortcuts/`.
+2. Add them with made-up answers, never with your own key.
+3. Copy the iCloud link of each one and replace the links in `src/setup.ts`.
 
 ## Releases
 

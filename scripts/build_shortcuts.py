@@ -1,4 +1,4 @@
-# Builds the signed iPhone Shortcuts that /setup offers. They ask for the app URL and the ingest key when they are added.
+# Builds the signed iPhone Shortcuts behind the iCloud links in src/setup.ts. They ask for the app URL and the ingest key when they are added.
 # Needs macOS, because only the `shortcuts` command there can sign a file.
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
-OUTPUT_DIR = Path(__file__).resolve().parent.parent / "src" / "shortcuts"
+OUTPUT_DIR = Path(__file__).resolve().parent.parent / "shortcuts"
 URL_ID = "7B0E5B52-6E0B-4C0A-9C55-0E1B5C1D0001"
 KEY_ID = "7B0E5B52-6E0B-4C0A-9C55-0E1B5C1D0002"
 RESIZED_ID = "7B0E5B52-6E0B-4C0A-9C55-0E1B5C1D0003"
@@ -145,15 +145,12 @@ def main() -> None:
         with tempfile.TemporaryDirectory() as folder:
             unsigned = Path(folder) / f"{name}.shortcut"
             unsigned.write_bytes(plistlib.dumps(content, fmt=plistlib.FMT_BINARY))
-            # The bundler embeds only .bin files as data; /setup serves them with the name .shortcut.
-            target = OUTPUT_DIR / f"{name}.bin"
-            signed = Path(folder) / f"{name}-signed.shortcut"
+            signed = OUTPUT_DIR / f"{name}.shortcut"
             subprocess.run(
                 ["shortcuts", "sign", "--mode", "anyone", "--input", str(unsigned), "--output", str(signed)],
                 check=True,
             )
-            target.write_bytes(signed.read_bytes())
-            print(f"Signed {target.name}")
+            print(f"Signed {signed.relative_to(OUTPUT_DIR.parent)}")
 
 
 if __name__ == "__main__":
