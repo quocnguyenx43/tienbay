@@ -35,10 +35,10 @@ You get this:
 
 | Where | What you get | What you need |
 | --- | --- | --- |
-| Google Sheets | A new row for each transaction | [An Apps Script in your sheet](https://github.com/quocnguyenx43/tienbay#google-sheets) |
-| Notion | A database that tienbay creates for you | [A Notion connection and a page](https://github.com/quocnguyenx43/tienbay#notion) |
-| Telegram | A daily report, and an alert when something fails | [A bot and your chat ID](https://github.com/quocnguyenx43/tienbay#telegram) |
-| AI agent | Answers to questions such as "How much did I spend on food this week?" | [The MCP key](https://github.com/quocnguyenx43/tienbay#4-connect-an-ai-agent-mcp) |
+| Google Sheets | A new row for each transaction | [An Apps Script in your sheet](https://github.com/quocnguyenx43/tienbay/blob/main/docs/channels.md#google-sheets) |
+| Notion | A database that tienbay creates for you | [A Notion connection and a page](https://github.com/quocnguyenx43/tienbay/blob/main/docs/channels.md#notion) |
+| Telegram | A daily report, and an alert when something fails | [A bot and your chat ID](https://github.com/quocnguyenx43/tienbay/blob/main/docs/channels.md#telegram) |
+| AI agent | Answers to questions such as "How much did I spend on food this week?" | [The MCP key](https://github.com/quocnguyenx43/tienbay/blob/main/docs/ai-agents.md) |
 
 ## Notes
 
