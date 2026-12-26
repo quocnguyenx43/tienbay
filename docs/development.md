@@ -19,6 +19,10 @@ The Workers AI binding calls your Cloudflare account also in local development, 
 | `make keys` | Create `.dev.vars.production` with new random keys. Git ignores this file |
 | `make deploy` | Deploy with the keys in `.dev.vars.production` and apply database migrations |
 
+## iPhone Shortcuts
+
+`python3 scripts/build_shortcuts.py` builds and signs the shortcuts that `/setup` offers. It needs macOS. Do not share an iCloud link of a shortcut that holds your own key.
+
 ## Releases
 
 To release, set the same version in `package.json` and `src/env.ts`. Commit the change, then push a tag `vX.Y.Z`. The Release workflow checks the code and creates the GitHub Release.
