@@ -14,7 +14,7 @@
 | Path | Auth | Use |
 | --- | --- | --- |
 | `POST /ingest` | `INGEST_KEY` | Receive a notification or a screenshot |
-| `GET /setup` | None | Page with a QR code and the two iPhone shortcuts. Never shows a key |
+| `GET /setup` | None | Page with a QR code for each iPhone shortcut. Never shows a key |
 | `GET /health` | None | Check the app and D1. Returns no user data |
 | `GET /status` | `MCP_KEY` | Counts, sync backlog, last error, active channels |
 | `/mcp` | `MCP_KEY` | MCP server |
