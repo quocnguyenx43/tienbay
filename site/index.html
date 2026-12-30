@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tienbay: write down where the money went</title>
+<meta name="description" content="tienbay turns bank notifications on your iPhone into a table of what you spent, in your own Cloudflare account.">
+<meta name="theme-color" content="#0b6148">
+<meta property="og:title" content="tienbay">
+<meta property="og:description" content="Tiền bay is Vietnamese for “money flies”. This app writes down where yours went.">
+<meta property="og:type" content="website">
+<link rel="icon" href="plane.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/phudu-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/phudu-vietnamese.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script src="fly.js" defer></script>
+</head>
+<body>
+<svg hidden>
+  <symbol id="globe" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M1 12h22M12 1c4 3 5.5 7 5.5 11S16 20 12 23C8 20 6.5 16 6.5 12S8 4 12 1zM12 1a11 11 0 1 0 0 22 11 11 0 0 0 0-22z"/></symbol>
+  <symbol id="github" viewBox="0 0 24 24"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></symbol>
+  <symbol id="cloudflare" viewBox="0 0 24 24"><path d="M16.5088 16.8447c.1475-.5068.0908-.9707-.1553-1.3154-.2246-.3164-.6045-.499-1.0615-.5205l-8.6592-.1123a.1559.1559 0 0 1-.1333-.0713c-.0283-.042-.0351-.0986-.021-.1553.0278-.084.1123-.1484.2036-.1562l8.7359-.1123c1.0351-.0489 2.1601-.8868 2.5537-1.9136l.499-1.3013c.0215-.0561.0293-.1128.0147-.168-.5625-2.5463-2.835-4.4453-5.5499-4.4453-2.5039 0-4.6284 1.6177-5.3876 3.8614-.4927-.3658-1.1187-.5625-1.794-.499-1.2026.119-2.1665 1.083-2.2861 2.2856-.0283.31-.0069.6128.0635.894C1.5683 13.171 0 14.7754 0 16.752c0 .1748.0142.3515.0352.5273.0141.083.0844.1475.1689.1475h15.9814c.0909 0 .1758-.0645.2032-.1553l.12-.4268zm2.7568-5.5634c-.0771 0-.1611 0-.2383.0112-.0566 0-.1054.0415-.127.0976l-.3378 1.1744c-.1475.5068-.0918.9707.1543 1.3164.2256.3164.6055.498 1.0625.5195l1.8437.1133c.0557 0 .1055.0263.1329.0703.0283.043.0351.1074.0214.1562-.0283.084-.1132.1485-.204.1553l-1.921.1123c-1.041.0488-2.1582.8867-2.5527 1.914l-.1406.3585c-.0283.0713.0215.1416.0986.1416h6.5977c.0771 0 .1474-.0489.169-.126.1122-.4082.1757-.837.1757-1.2803 0-2.6025-2.125-4.727-4.7344-4.727"/></symbol>
+  <symbol id="linkedin" viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></symbol>
+  <symbol id="googlesheets" viewBox="0 0 24 24"><path d="M11.318 12.545H7.91v-1.909h3.41v1.91zM14.728 0v6h6l-6-6zm1.363 10.636h-3.41v1.91h3.41v-1.91zm0 3.273h-3.41v1.91h3.41v-1.91zM20.727 6.5v15.864c0 .904-.732 1.636-1.636 1.636H4.909a1.636 1.636 0 0 1-1.636-1.636V1.636C3.273.732 4.005 0 4.909 0h9.318v6.5h6.5zm-3.273 2.773H6.545v7.909h10.91v-7.91zm-6.136 4.636H7.91v1.91h3.41v-1.91z"/></symbol>
+  <symbol id="notion" viewBox="0 0 24 24"><path d="M4.459 4.208c.746.606 1.026.56 2.428.466l13.215-.793c.28 0 .047-.28-.046-.326L17.86 1.968c-.42-.326-.981-.7-2.055-.607L3.01 2.295c-.466.046-.56.28-.374.466zm.793 3.08v13.904c0 .747.373 1.027 1.214.98l14.523-.84c.841-.046.935-.56.935-1.167V6.354c0-.606-.233-.933-.748-.887l-15.177.887c-.56.047-.747.327-.747.933zm14.337.745c.093.42 0 .84-.42.888l-.7.14v10.264c-.608.327-1.168.514-1.635.514-.748 0-.935-.234-1.495-.933l-4.577-7.186v6.952L12.21 19s0 .84-1.168.84l-3.222.186c-.093-.186 0-.653.327-.746l.84-.233V9.854L7.822 9.76c-.094-.42.14-1.026.793-1.073l3.456-.233 4.764 7.279v-6.44l-1.215-.139c-.093-.514.28-.887.747-.933zM1.936 1.035l13.31-.98c1.634-.14 2.055-.047 3.082.7l4.249 2.986c.7.513.934.653.934 1.213v16.378c0 1.026-.373 1.634-1.68 1.726l-15.458.934c-.98.047-1.448-.093-1.962-.747l-3.129-4.06c-.56-.747-.793-1.306-.793-1.96V2.667c0-.839.374-1.54 1.447-1.632z"/></symbol>
+  <symbol id="telegram" viewBox="0 0 24 24"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></symbol>
+  <symbol id="claude" viewBox="0 0 24 24"><path d="m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z"/></symbol>
+</svg>
+
+<header class="hero" id="top">
+  <nav aria-label="Main">
+    <a class="name" href="#top">tienbay</a>
+    <a href="#deploy"><svg class="icon" aria-hidden="true"><use href="#cloudflare"/></svg>Deploy</a>
+    <a href="https://github.com/quocnguyenx43/tienbay"><svg class="icon" aria-hidden="true"><use href="#github"/></svg>GitHub</a>
+  </nav>
+
+  <div class="stage">
+    <div class="intro">
+      <h1 lang="vi">Tiền bay</h1>
+      <p>Vietnamese for “money flies”. This app writes down where yours went.</p>
+      <a class="button" href="#deploy">Get your own copy</a>
+    </div>
+
+    <div class="receipt">
+      <ol aria-label="Transactions" aria-live="polite"></ol>
+      <div class="total"><span>Gone today</span><output>0₫</output></div>
+    </div>
+
+    <div class="phone" role="group" aria-label="Example iPhone. Press a notification to send it to tienbay.">
+      <div class="screen">
+        <div class="rosette"></div>
+        <div class="island"></div>
+        <p class="date" lang="vi">Thứ Năm, 24 tháng 12</p>
+        <p class="clock">12:31</p>
+        <button class="note" type="button" data-kind="row" data-memo="an trua voi Lan" data-category="Food" data-amount="250000">
+          <svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#0b6148"/><path d="M9 17 20 10l11 7zM12 19v9M17 19v9M22 19v9M28 19v9M9 30h22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></svg><b>-250,000 VND</b><time>12:31</time><span lang="vi">an trua voi Lan</span>
+        </button>
+        <button class="note" type="button" data-kind="junk">
+          <svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#0b6148"/><path d="M9 17 20 10l11 7zM12 19v9M17 19v9M22 19v9M28 19v9M9 30h22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></svg><b>Mã OTP: 000000</b><time>12:30</time><span lang="vi">Không chia sẻ mã này cho bất kỳ ai</span>
+        </button>
+        <button class="note" type="button" data-kind="row" data-memo="xe om di lam" data-category="Transport" data-amount="62000">
+          <svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#0b6148"/><path d="M9 17 20 10l11 7zM12 19v9M17 19v9M22 19v9M28 19v9M9 30h22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></svg><b>-62,000 VND</b><time>09:02</time><span lang="vi">xe om di lam</span>
+        </button>
+        <button class="note" type="button" data-kind="row" data-memo="ca phe sang" data-category="Food" data-amount="45000">
+          <svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#0b6148"/><path d="M9 17 20 10l11 7zM12 19v9M17 19v9M22 19v9M28 19v9M9 30h22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></svg><b>-45,000 VND</b><time>08:12</time><span lang="vi">ca phe sang</span>
+        </button>
+        <button class="again" type="button" hidden>Send them again</button>
+      </div>
+    </div>
+  </div>
+
+  <svg class="sky" aria-hidden="true"></svg>
+</header>
+
+<main>
+  <section class="next">
+    <div class="pick">
+      <h2>Then open it where you like</h2>
+      <div class="tabs" role="tablist" aria-label="Apps">
+      <button type="button" role="tab" id="tab-googlesheets" aria-controls="panel-googlesheets" aria-selected="true"><span class="app googlesheets"><svg class="icon" aria-hidden="true"><use href="#googlesheets"/></svg></span>Sheets</button>
+      <button type="button" role="tab" id="tab-notion" aria-controls="panel-notion" aria-selected="false" tabindex="-1"><span class="app notion"><svg class="icon" aria-hidden="true"><use href="#notion"/></svg></span>Notion</button>
+      <button type="button" role="tab" id="tab-telegram" aria-controls="panel-telegram" aria-selected="false" tabindex="-1"><span class="app telegram"><svg class="icon" aria-hidden="true"><use href="#telegram"/></svg></span>Telegram</button>
+      <button type="button" role="tab" id="tab-claude" aria-controls="panel-claude" aria-selected="false" tabindex="-1"><span class="app claude"><svg class="icon" aria-hidden="true"><use href="#claude"/></svg></span>Claude</button>
+      </div>
+    </div>
+    <div class="desk">
+      <div class="window win-googlesheets" role="tabpanel" id="panel-googlesheets" aria-labelledby="tab-googlesheets">
+        <p class="bar"><span class="app googlesheets"><svg class="icon" aria-hidden="true"><use href="#googlesheets"/></svg></span>Chi tieu</p>
+        <table>
+          <tr><th></th><th>D</th><th>E</th><th>H</th><th>I</th></tr>
+          <tr><th>1</th><td>direction</td><td>amount</td><td>memo</td><td>category</td></tr>
+          <tr><th>2</th><td>out</td><td class="num">45000</td><td>ca phe sang</td><td>Food</td></tr>
+          <tr><th>3</th><td>out</td><td class="num">62000</td><td>xe om di lam</td><td>Transport</td></tr>
+          <tr><th>4</th><td>out</td><td class="num">250000</td><td>an trua voi Lan</td><td>Food</td></tr>
+          <tr><th>5</th><td></td><td></td><td></td><td></td></tr>
+        </table>
+        <a class="setup" href="https://github.com/quocnguyenx43/tienbay/blob/main/docs/channels.md#google-sheets">Connect Google Sheets</a>
+      </div>
+      <div class="window win-notion" role="tabpanel" id="panel-notion" aria-labelledby="tab-notion" hidden>
+        <p class="page-title">tienbay</p>
+        <table>
+          <tr><th>Memo</th><th class="num">Amount</th><th>Category</th></tr>
+          <tr><td>ca phe sang</td><td class="num">45,000</td><td><span class="tag food">Food</span></td></tr>
+          <tr><td>xe om di lam</td><td class="num">62,000</td><td><span class="tag transport">Transport</span></td></tr>
+          <tr><td>an trua voi Lan</td><td class="num">250,000</td><td><span class="tag food">Food</span></td></tr>
+        </table>
+        <a class="setup" href="https://github.com/quocnguyenx43/tienbay/blob/main/docs/channels.md#notion">Connect Notion</a>
+      </div>
+      <div class="window win-telegram" role="tabpanel" id="panel-telegram" aria-labelledby="tab-telegram" hidden>
+        <p class="bar"><span class="avatar">t</span><span>tienbay<small>bot</small></span></p>
+        <div class="chat">
+          <p class="bubble"><b>tienbay 24/12</b><br>Out 357.000 (3) &nbsp; In 0 (0)<br>Top: Food 295.000, Transport 62.000<time>21:00</time></p>
+        </div>
+        <a class="setup" href="https://github.com/quocnguyenx43/tienbay/blob/main/docs/channels.md#telegram">Connect Telegram</a>
+      </div>
+      <div class="window win-claude" role="tabpanel" id="panel-claude" aria-labelledby="tab-claude" hidden>
+        <div class="talk">
+          <p class="ask">How much went on food today?</p>
+          <p class="tool">Used tienbay: list_transactions</p>
+          <p class="answer">295.000₫. Most of it was lunch with Lan, 250.000₫. The rest was coffee.</p>
+        </div>
+        <a class="setup" href="https://github.com/quocnguyenx43/tienbay/blob/main/docs/ai-agents.md">Connect Claude or another MCP agent</a>
+      </div>
+    </div>
+    <p class="caveat"><span>AI can misread. Check your bank statement.</span> <span>Your database keeps every message, OTPs included.</span></p>
+  </section>
+
+  <section class="deploy" id="deploy">
+    <div>
+      <h2>Put it on your Cloudflare</h2>
+      <p>The free plan is enough. The deploy form asks for two keys, which work like passwords, so here are two new ones. They were made in your browser and sent nowhere.</p>
+    </div>
+    <div>
+      <ul class="keys" role="list">
+        <li>
+          <p><code class="key-name">INGEST_KEY</code> lets your iPhone add rows</p>
+          <code class="key"></code>
+          <button type="button" class="copy" aria-label="Copy INGEST_KEY">Copy</button>
+        </li>
+        <li>
+          <p><code class="key-name">MCP_KEY</code> lets your AI agent read them</p>
+          <code class="key"></code>
+          <button type="button" class="copy" aria-label="Copy MCP_KEY">Copy</button>
+        </li>
+      </ul>
+      <p>Save both before you leave: a reload makes new ones.</p>
+      <a class="button" href="https://deploy.workers.cloudflare.com/?url=https://github.com/quocnguyenx43/tienbay"><svg class="icon" aria-hidden="true"><use href="#cloudflare"/></svg>Deploy to Cloudflare</a>
+      <p>Then open <code>/setup</code> on your new app to connect the iPhone.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="credit">
+    <p>Made by Quoc Nguyen</p>
+    <a href="https://quocnguyenx43.vercel.app"><svg class="icon" aria-hidden="true"><use href="#globe"/></svg>Portfolio</a>
+    <a href="https://www.linkedin.com/in/quocnguyenx43"><svg class="icon" aria-hidden="true"><use href="#linkedin"/></svg>LinkedIn</a>
+    <a href="https://github.com/quocnguyenx43"><svg class="icon" aria-hidden="true"><use href="#github"/></svg>GitHub</a>
+  </div>
+  <div>
+    <a href="https://github.com/quocnguyenx43/tienbay#readme">Docs</a>
+    <a href="https://github.com/quocnguyenx43/tienbay/blob/main/docs/reference.md#privacy">Privacy</a>
+    <a href="https://www.paypal.com/paypalme/quocnguyenx43">Buy me a coffee</a>
+  </div>
+</footer>
+
+</body>
+</html>
