@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 540" role="img" aria-labelledby="t">
+  <title id="t">A bank notification flies off as a paper plane and lands as a row in a ledger</title>
+  <style>
+    text { fill: #1d2421; font-family: ui-sans-serif, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 20px; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 19px; }
+    .soft { fill: #56605b; }
+    .head { fill: #0b6148; font-size: 17px; }
+    .num { text-anchor: end; font-variant-numeric: tabular-nums; }
+    .out { fill: #a8321f; }
+    .now { font-weight: 700; }
+  </style>
+  <rect width="880" height="540" rx="16" fill="#f6f4ec"/>
+
+  <path d="M500 128 C570 190 640 190 640 130 C640 80 578 84 588 134 C598 184 680 160 724 112" fill="none" stroke="#0b6148" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round"/>
+  <g stroke="#0b6148" stroke-width="3" stroke-linejoin="round">
+    <path d="M836 38 L716 84 L756 104 Z" fill="#ffffff"/>
+    <path d="M836 38 L756 104 L764 142 Z" fill="#0b6148"/>
+    <path d="M836 38 L774 112 L808 136 Z" fill="#ffffff"/>
+  </g>
+
+  <g transform="rotate(-2 270 120)">
+    <rect x="40" y="46" width="462" height="148" rx="20" fill="#ffffff" stroke="#cdc9ba" stroke-width="2"/>
+    <rect x="60" y="64" width="26" height="26" rx="7" fill="#0b6148"/>
+    <text x="98" y="84" font-weight="600">Your bank</text>
+    <text x="482" y="84" class="soft num">12:31</text>
+    <text x="60" y="118" class="mono">TK 0001xxxx9 -250,000VND luc</text>
+    <text x="60" y="145" class="mono">12:31 24/12. SD 4,120,000VND. ND:</text>
+    <text x="60" y="172" class="mono">NGUYEN VAN A chuyen tien an trua</text>
+  </g>
+
+  <rect x="40" y="246" width="800" height="254" fill="#ffffff" stroke="#cdc9ba" stroke-width="2"/>
+  <rect x="41" y="427" width="798" height="72" fill="#dcebe2"/>
+  <g stroke="#cdc9ba" stroke-width="1.5">
+    <path d="M41 290H839M41 358H839M41 427H839"/>
+    <path d="M190 247V499M330 247V499M552 247V499M694 247V499"/>
+  </g>
+  <text x="58" y="275" class="head">Time</text>
+  <text x="206" y="275" class="head">Category</text>
+  <text x="346" y="275" class="head">Memo</text>
+  <text x="678" y="275" class="head num">Amount</text>
+  <text x="824" y="275" class="head num">Balance</text>
+
+  <text x="58" y="331" class="soft">23/12 08:12</text>
+  <text x="206" y="331">Food</text>
+  <text x="346" y="331">ca phe sang</text>
+  <text x="678" y="331" class="num out">-35,000</text>
+  <text x="824" y="331" class="num">4,410,000</text>
+
+  <text x="58" y="399" class="soft">23/12 19:40</text>
+  <text x="206" y="399">Transport</text>
+  <text x="346" y="399">xe om ve nha</text>
+  <text x="678" y="399" class="num out">-40,000</text>
+  <text x="824" y="399" class="num">4,370,000</text>
+
+  <text x="58" y="470" class="now">24/12 12:31</text>
+  <text x="206" y="470" class="now">Food</text>
+  <text x="346" y="470" class="now">chuyen tien an trua</text>
+  <text x="678" y="470" class="num out now">-250,000</text>
+  <text x="824" y="470" class="num now">4,120,000</text>
+</svg>
