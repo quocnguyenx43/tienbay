@@ -1,4 +1,3 @@
-specs/
 node_modules/
 .wrangler/
 .dev.vars
