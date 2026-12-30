@@ -46,7 +46,7 @@ Then press the button. Paste in the two keys when it asks, and leave the other s
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/quocnguyenx43/tienbay)
 
-When it's done, open `<your app URL>/setup` and scan the QR code with your iPhone. The page walks you through adding two shortcuts, one tap each. iOS adds the automation switched off, so pick your bank apps and turn it on in Shortcuts. If you'd rather see every step, [build the shortcuts by hand](shortcuts/README.md).
+When it's done, open `<your app URL>/setup` and scan the QR code with your iPhone. It opens a ready-made shortcut that asks for your app URL and your `INGEST_KEY`. iOS adds its automation switched off, so check your bank apps and turn it on in Shortcuts. If you'd rather see every step, [build the shortcuts by hand](shortcuts/README.md).
 
 <details>
 <summary>Deploy from a terminal instead</summary>

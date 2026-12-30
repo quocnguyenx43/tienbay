@@ -1,10 +1,8 @@
 import { renderSVG } from 'uqr';
 import { escapeHtml } from './telegram';
 
-// Sends the text or the picture. It holds no key: it asks for it when it is added.
-const TIENBAY_LINK = 'https://www.icloud.com/shortcuts/94361a1c1b4a48799e1f432f2ff3c29c';
-// Holds the notification trigger and runs the shortcut named "tienbay".
-const AUTOMATION_LINK = 'https://www.icloud.com/shortcuts/cc4c1daf2e1f4fe788fd7a35e7603050';
+// Sends notifications and screenshots, with the notification automation inside. It holds no key: it asks for it when it is added.
+const TIENBAY_LINK = 'https://www.icloud.com/shortcuts/730426cd4a654a4f8ded3aed312ba44b';
 
 // Public on purpose, so it must never show a key.
 export function handleSetup(request: Request): Response {
@@ -50,41 +48,37 @@ function page(origin: string, nonce: string): string {
   section { border-top: 1px dashed var(--line); padding: 1.75rem 0 .75rem; }
   .soft { color: var(--soft); }
   .wide { display: none; }
-  .qr svg { display: block; width: 13rem; height: 13rem; margin-bottom: 1.75rem; background: #fff; }
+  .qr svg { display: block; width: 13rem; height: 13rem; margin-bottom: 1rem; background: #fff; }
   .value { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; margin-bottom: 1rem; }
   code { font: .92em ui-monospace, monospace; overflow-wrap: anywhere; }
   button, .add { font: inherit; min-height: 44px; border-radius: 6px; cursor: pointer; }
   button { padding: 0 1rem; border: 1px solid var(--soft); background: none; color: inherit; }
-  .add { display: flex; align-items: center; justify-content: center; padding: .6rem 1rem; margin-bottom: 1rem; border: 1px solid var(--accent); font-weight: 600; text-align: center; text-decoration: none; }
-  .add.first { background: var(--accent); color: var(--on-accent); }
+  .add { display: flex; align-items: center; justify-content: center; padding: .6rem 1rem; margin-bottom: 1rem; background: var(--accent); color: var(--on-accent); font-weight: 600; text-align: center; text-decoration: none; }
   :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
   @media (min-width: 44rem) {
     .wide { display: block; }
+    .narrow { display: none; }
   }
 </style>
 </head>
 <body>
 <main>
   <h1>Connect your iPhone</h1>
-  <div class="wide">
-    <p class="soft">Scan this code with your iPhone camera. This page opens there, with a button for each step.</p>
-    <div class="qr">${renderSVG(`${origin}/setup`, { border: 3 })}</div>
-  </div>
-
   <section>
     <h2>1. Add tienbay</h2>
-    <p>It asks for two things. The first is your app URL:</p>
+    <div class="wide">
+      <p>Scan this code with your iPhone camera.</p>
+      <div class="qr">${renderSVG(TIENBAY_LINK, { border: 3 })}</div>
+    </div>
+    <a class="add narrow" href="${TIENBAY_LINK}">Add tienbay</a>
+    <p>The shortcut asks for your app URL:</p>
     <div class="value"><code id="url">${url}</code><button type="button" id="copy">Copy URL</button></div>
-    <p>The second is the <code>INGEST_KEY</code> you saved when you deployed. This page is public, so it cannot show the key.</p>
-    <a class="add first" href="${TIENBAY_LINK}">Add tienbay</a>
-    <p>Keep the name tienbay, because the automation looks for it.</p>
+    <p>Then it asks for the <code>INGEST_KEY</code> you saved when you deployed. This page is public, so it cannot show the key.</p>
   </section>
 
   <section>
-    <h2>2. Add the automation</h2>
-    <p>It runs tienbay when your bank sends a notification. Needs iOS 27.</p>
-    <a class="add first" href="${AUTOMATION_LINK}">Add the automation</a>
-    <p>iOS adds it switched off. Open tienbay-automation in Shortcuts, tap Automation, choose your bank apps, and turn it on.</p>
+    <h2>2. Turn it on</h2>
+    <p>iOS adds the automation switched off. In Shortcuts, open tienbay, tap Automation, check your bank apps, and turn it on. Needs iOS 27.</p>
   </section>
 
   <section>
