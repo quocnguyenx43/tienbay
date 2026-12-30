@@ -21,11 +21,13 @@ The Workers AI binding calls your Cloudflare account also in local development, 
 
 ## iPhone Shortcuts
 
-The QR codes on `/setup` open the iCloud links in `src/setup.ts`. To change a shortcut:
+The buttons on `/setup` open the iCloud links in `src/setup.ts`. To change `tienbay`:
 
-1. On a Mac, run `python3 scripts/build_shortcuts.py` and open the new files in `shortcuts/`.
-2. Add them with made-up answers, never with your own key.
-3. Copy the iCloud link of each one and replace the links in `src/setup.ts`.
+1. On a Mac, run `python3 scripts/build_shortcuts.py` and open `shortcuts/tienbay.shortcut`.
+2. Add it with made-up answers, never with your own key.
+3. Copy its iCloud link and replace `TIENBAY_LINK`.
+
+`tienbay-automation` is made on an iPhone, because signing on macOS 26 drops the trigger. It has a Notification trigger and one action, Run Shortcut, which runs `tienbay` with the notification as input. Before you replace `AUTOMATION_LINK`, open `https://www.icloud.com/shortcuts/api/records/<id>`, download the file at `downloadURL`, and check that it contains `WFWorkflowTriggers`. A shared copy can lose the trigger.
 
 ## Releases
 
