@@ -1,6 +1,6 @@
 {
   "name": "tienbay",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Turns iPhone bank and wallet notifications into a transaction table in your own Cloudflare account.",
   "license": "MIT",

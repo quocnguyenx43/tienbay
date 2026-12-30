@@ -130,7 +130,7 @@ describe('protocol', () => {
       capabilities: {},
       clientInfo: { name: 'test', version: '1' },
     });
-    expect(result.serverInfo).toEqual({ name: 'tienbay', version: '0.1.0' });
+    expect(result.serverInfo).toEqual({ name: 'tienbay', version: '0.2.0' });
   });
 
   it('lists five read-only, described tools', async () => {
