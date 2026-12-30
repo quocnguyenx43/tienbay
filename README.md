@@ -1,11 +1,11 @@
-<h1 align="center">tienbay</h1>
+<h1 align="center"><img alt="" src="site/plane.svg" width="36" align="top"> tienbay</h1>
 
 <p align="center">
-  <i>Tiền bay</i> is Vietnamese for "money flies". This app writes down where yours went.
+  <a href="https://quocnguyenx43.github.io/tienbay/"><img alt="Tiền bay is Vietnamese for money flies. A bank notification leaves an iPhone as a paper plane and lands as a row on a receipt." src="site/cover.png" width="820"></a>
 </p>
 
 <p align="center">
-  <img alt="A bank notification for -250,000 VND flies off as a paper plane and lands in a ledger: 24/12 12:31, Food, chuyen tien an trua, balance 4,120,000" src="docs/images/hero.svg" width="820">
+  Vietnamese for “money flies”. This app writes down where yours went.
 </p>
 
 <p align="center">
@@ -14,6 +14,7 @@
 </p>
 
 <p align="center">
+  <a href="https://quocnguyenx43.github.io/tienbay/">Website</a> ·
   <a href="#deploy">Deploy</a> ·
   <a href="shortcuts/README.md">iPhone setup</a> ·
   <a href="docs/channels.md">Sheets, Notion, Telegram</a> ·
@@ -36,7 +37,7 @@ You need iOS 27 for notifications to be picked up automatically. On an older iPh
 
 You need a Cloudflare account and a GitHub or GitLab account.
 
-First, make two keys. Run this twice and save both results, one as your `INGEST_KEY` and the other as your `MCP_KEY`:
+First, make two keys. Copy them from [the website](https://quocnguyenx43.github.io/tienbay/#deploy), or run this twice and save the results. Use one as your `INGEST_KEY` and the other as your `MCP_KEY`:
 
 ```sh
 openssl rand -hex 32

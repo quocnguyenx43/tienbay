@@ -29,11 +29,10 @@ describe('setup page', () => {
 
   it('has one QR code and one button, both for the same shortcut', async () => {
     const html = await (await call('/setup')).text();
-    const links = [...html.matchAll(/href="([^"]+)"/g)].map((match) => match[1]);
+    const links = [...html.matchAll(/<a [^>]*href="([^"]+)"/g)].map((match) => match[1]);
     expect(links).toHaveLength(1);
     expect(links[0]).toMatch(/^https:\/\/www\.icloud\.com\/shortcuts\/[0-9a-f]{32}$/);
-    expect(html.match(/<svg/g)).toHaveLength(1);
-    expect(html).toContain(renderSVG(links[0], { border: 3 }));
+    expect(html.split(renderSVG(links[0], { border: 3 }))).toHaveLength(2);
   });
 
   it.each([
