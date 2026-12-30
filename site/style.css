@@ -38,6 +38,7 @@ nav { display: flex; align-items: center; gap: 2rem; }
 nav a { display: inline-flex; align-items: center; gap: .5rem; min-height: 4rem; text-decoration: none; }
 nav a:hover { text-decoration: underline; }
 nav .name { margin-right: auto; font-weight: 600; }
+nav .name img { border-radius: 7px; box-shadow: 0 0 0 1px #ffffff40; }
 h1 { margin: 0 0 1.75rem -.03em; font-size: min(28.5cqw, 13rem); font-weight: 800; line-height: 1; letter-spacing: -.015em; white-space: nowrap; }
 .stage { display: grid; grid-template-columns: minmax(0, 1fr) 19.5rem 21rem; gap: 0 clamp(1.5rem, 3vw, 4rem); height: 40rem; max-height: max(34rem, calc(100svh - 4rem)); }
 .intro { align-self: center; padding-bottom: 3rem; container-type: inline-size; }

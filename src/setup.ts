@@ -1,4 +1,5 @@
 import { renderSVG } from 'uqr';
+import { HEADING_FONT, PLANE_ICON } from './brand';
 import { escapeHtml } from './telegram';
 
 // Sends notifications and screenshots, with the notification automation inside. It holds no key: it asks for it when it is added.
@@ -17,7 +18,7 @@ export function handleSetup(request: Request): Response {
   return new Response(page(origin, nonce), {
     headers: {
       'Content-Type': 'text/html; charset=utf-8',
-      'Content-Security-Policy': `default-src 'none'; style-src 'nonce-${nonce}'; script-src 'nonce-${nonce}'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`,
+      'Content-Security-Policy': `default-src 'none'; style-src 'nonce-${nonce}'; font-src data:; img-src data:; script-src 'nonce-${nonce}'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`,
       'Referrer-Policy': 'no-referrer',
       'X-Content-Type-Options': 'nosniff',
     },
@@ -32,29 +33,32 @@ function page(origin: string, nonce: string): string {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b6148">
 <title>Connect your iPhone to tienbay</title>
+<link rel="icon" href="data:image/svg+xml,${encodeURIComponent(PLANE_ICON)}">
 <style nonce="${nonce}">
-  :root { color-scheme: light dark; --paper: #f6f4ec; --ink: #1d2421; --soft: #56605b; --line: #cdc9ba; --accent: #0b6148; --on-accent: #fff; }
-  @media (prefers-color-scheme: dark) {
-    :root { --paper: #161b19; --ink: #ecebe3; --soft: #a5aea9; --line: #3a423e; --accent: #7fd3b2; --on-accent: #10201a; }
-  }
+  @font-face { font-family: Phudu; font-weight: 800; src: url(${HEADING_FONT}) format("woff2"); }
+  :root { --green: #0b6148; --paper: #f4f2e8; --ink: #1d2421; --line: #cdc9ba; }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.55 system-ui, sans-serif; }
-  main { max-width: 44rem; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }
-  h1 { font-size: 2rem; line-height: 1.15; margin: 0 0 .5rem; }
-  h2 { font-size: 1.2rem; margin: 0 0 .5rem; }
+  header { background: var(--green); color: var(--paper); }
+  header > div, main { max-width: 46rem; margin: 0 auto; padding: 1.25rem 1.25rem 2.5rem; }
+  .name { display: flex; align-items: center; gap: .6rem; margin: 0 0 2.25rem; font-weight: 600; }
+  .name svg { width: 2rem; height: 2rem; border-radius: 7px; box-shadow: 0 0 0 1px #ffffff40; }
+  h1, h2 { font-family: Phudu, system-ui, sans-serif; font-weight: 800; line-height: 1; }
+  h1 { margin: 0; font-size: clamp(2.9rem, 11vw, 5rem); letter-spacing: -.01em; text-wrap: balance; }
+  h2 { margin: 0 0 1rem; font-size: 1.9rem; }
   p { margin: 0 0 1rem; }
-  a { color: var(--accent); }
-  section { border-top: 1px dashed var(--line); padding: 1.75rem 0 .75rem; }
-  .soft { color: var(--soft); }
+  section { padding: 1.75rem 0 .75rem; }
+  section + section { border-top: 1px solid var(--line); }
   .wide { display: none; }
-  .qr svg { display: block; width: 13rem; height: 13rem; margin-bottom: 1rem; background: #fff; }
+  .qr svg { display: block; width: 14rem; height: 14rem; margin-bottom: 1.25rem; border-radius: 6px; background: #fff; }
   .value { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; margin-bottom: 1rem; }
-  code { font: .92em ui-monospace, monospace; overflow-wrap: anywhere; }
-  button, .add { font: inherit; min-height: 44px; border-radius: 6px; cursor: pointer; }
-  button { padding: 0 1rem; border: 1px solid var(--soft); background: none; color: inherit; }
-  .add { display: flex; align-items: center; justify-content: center; padding: .6rem 1rem; margin-bottom: 1rem; background: var(--accent); color: var(--on-accent); font-weight: 600; text-align: center; text-decoration: none; }
-  :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+  code { font: .92em ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap: anywhere; }
+  button, .add { font: inherit; font-weight: 600; min-height: 44px; border-radius: 4px; cursor: pointer; }
+  button { padding: 0 1rem; border: 1px solid var(--ink); background: none; color: inherit; }
+  .add { display: flex; align-items: center; justify-content: center; min-height: 3.5rem; margin-bottom: 1.25rem; background: var(--green); color: var(--paper); text-decoration: none; }
+  :focus-visible { outline: 3px solid var(--green); outline-offset: 3px; }
   @media (min-width: 44rem) {
     .wide { display: block; }
     .narrow { display: none; }
@@ -62,8 +66,13 @@ function page(origin: string, nonce: string): string {
 </style>
 </head>
 <body>
+<header>
+  <div>
+    <p class="name">${PLANE_ICON}tienbay</p>
+    <h1>Connect your iPhone</h1>
+  </div>
+</header>
 <main>
-  <h1>Connect your iPhone</h1>
   <section>
     <h2>1. Add tienbay</h2>
     <div class="wide">
