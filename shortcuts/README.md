@@ -1,6 +1,6 @@
 # iPhone Shortcuts
 
-The quick way: open `<app URL>/setup`, scan each QR code with your iPhone, and tap Add Shortcut.
+The quick way: open `<app URL>/setup`, scan the QR code with your iPhone, and add the two shortcuts from there.
 
 This page shows how to build them by hand. You build two Shortcuts. Both send data to `POST <app URL>/ingest` with the header `Authorization: Bearer <INGEST_KEY>`.
 

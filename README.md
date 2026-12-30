@@ -59,7 +59,7 @@ You need a Cloudflare account and a GitHub or GitLab account. Run `openssl rand 
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/quocnguyenx43/tienbay)
 
-Paste the two keys when it asks, and leave the other six fields empty. Then open `<your app URL>/setup` and scan the QR codes with your iPhone. Each one opens a ready-made shortcut for you to add. You can also [build them by hand](shortcuts/README.md).
+Paste the two keys when it asks, and leave the other six fields empty. Then open `<your app URL>/setup` and scan the QR code with your iPhone. The page opens there and adds the two shortcuts with you, one tap each. iOS then needs you to turn the automation on. You can also [build them by hand](shortcuts/README.md).
 
 <details>
 <summary>Deploy from a terminal instead</summary>

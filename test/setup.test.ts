@@ -27,14 +27,15 @@ describe('setup page', () => {
     expect((await open('http://localhost:8787/setup')).status).toBe(200);
   });
 
-  it('has a button and a QR code for each shortcut', async () => {
+  it('has one QR code, for this page, and a button for each shortcut', async () => {
     const html = await (await call('/setup')).text();
     const links = [...html.matchAll(/href="([^"]+)"/g)].map((match) => match[1]);
     expect(new Set(links).size).toBe(2);
     for (const link of links) {
       expect(link).toMatch(/^https:\/\/www\.icloud\.com\/shortcuts\/[0-9a-f]{32}$/);
-      expect(html).toContain(renderSVG(link, { border: 3 }));
     }
+    expect(html.match(/<svg/g)).toHaveLength(1);
+    expect(html).toContain(renderSVG('https://app.test/setup', { border: 3 }));
   });
 
   it.each([
